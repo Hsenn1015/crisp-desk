@@ -8,24 +8,62 @@
 
 在运行 Hermes 的 Linux 主机上操作，使用网关所属的普通用户。需要 Python 3.11+、`venv`、`pip`、用户级 systemd 和可用的模型配置。下文从源码根目录执行，那里同时有 `install.py` 和 `chat/`。仅浏览网页的手机和电脑无需安装 Python。
 
+如果还没安装 Hermes，先按 [Hermes Agent 官方指南](https://github.com/NousResearch/hermes-agent)安装，运行 `hermes setup`，选好模型。启动 `hermes`，试着问「用一句话介绍自己」。确认模型能回答后退出对话，回到终端。密钥只填到自己机器的 Hermes 配置里。已经能聊天的用户保留现有配置。
+
+还没有源码时，在这台主机上运行下面两条命令。也可以解压[项目 ZIP](https://github.com/Hsenn1015/crisp-desk/archive/refs/heads/main.zip)后进入 `crisp-desk-main`。
+
 ```sh
-python3 --version
+git clone https://github.com/Hsenn1015/crisp-desk.git
+cd crisp-desk
+```
+
+### 核对运行账户
+
+```sh
+whoami
+python3 -c 'import sys, venv; print(sys.version); assert sys.version_info >= (3, 11)'
 hermes --version
 export HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+printf 'Hermes 配置目录 %s\n' "$HERMES_HOME"
 test -d "$HERMES_HOME/skills" && echo "已找到技能目录"
 systemctl --user status hermes-gateway.service --no-pager
 ```
 
-- 如果还没安装 Hermes，按 [Hermes Agent 官方指南](https://github.com/NousResearch/hermes-agent)安装并运行 `hermes setup`。先在 `hermes` 中对话一次，确认模型能回复。密钥只填到自己的 Hermes 配置。
-- 尚无网关用户服务时，可用 `hermes gateway install` 安装。已有服务请沿用它，先核对运行账户、服务名和配置目录。参见 [Hermes 网关命令](https://github.com/NousResearch/hermes-agent/blob/main/hermes_cli/subcommands/gateway.py)。
-- 使用自定义目录时，把上面的 `HERMES_HOME` 改成网关实际使用的绝对路径。若网关在容器或别的用户下，先统一运行环境。网页进程要能访问同一用户的 `/run/user/<uid>/crispdesk.sock` 和聊天数据库。单纯把网页放到另一个容器里无法连通网关。
+| 检查结果 | 下一步 |
+| --- | --- |
+| Python 版本低于 3.11，或缺少 `venv` | 先安装可用的 Python 3.11+ 与对应虚拟环境支持。若使用 `python3.12`，下文创建虚拟环境时也使用这个命令 |
+| 没有显示「已找到技能目录」 | 先核对配置目录。如果确实是已初始化的全新配置，在该账户运行 `mkdir -p "$HERMES_HOME/skills"` |
+| 找不到网关服务单元 | 使用 `hermes gateway install` 安装网关用户服务。已有自定义服务的用户核对对应服务名。参见 [Hermes 网关命令](https://github.com/NousResearch/hermes-agent/blob/main/hermes_cli/subcommands/gateway.py) |
+| 提示无法连接用户服务管理器 | 使用该账户直接登录支持 systemd 用户服务的 Linux 主机。精简 NAS 固件、macOS 和 Windows 暂时不能直接套用这份服务模板 |
+
+如使用独立的 Hermes 配置目录，先将 `HERMES_HOME` 设为该配置的绝对路径，确认网关进程也在使用它。若网关在容器或别的用户下，先统一运行环境。网页进程要能访问同一用户的 `/run/user/<uid>/crispdesk.sock` 和聊天数据库。单纯把网页放到另一个容器里无法连通网关。
+
+### 可选的网关兼容性检查
+
+渠道插件依赖 Hermes 的原生接口。在已经可导入 `gateway` 的 Hermes Python 环境中，可以先做测试。以下为常见安装路径，按实际位置替换。这里使用 Hermes 自己的 Python，下一步才给网页创建独立的 Python 环境。
+
+```sh
+agent="$HERMES_HOME/hermes-agent"
+PYTHONPATH="$agent" "$agent/venv/bin/python" -B -m unittest discover -s chat -p 'test_gateway.py' -v
+```
+
+应看到 3 个测试通过。`skipped` 说明没找到网关模块，需要重新确认解释器和源码路径。如果已找到网关却缺少 `ProcessingOutcome` 等接口，先核对 Hermes 版本和插件接口，再启用渠道。这些测试不调用真实模型。
 
 ## 2. 安装网页、插件和技能
 
-首次安装在**同一终端**依次执行，某条失败就先排查。不要用 `sudo`。依赖安装需要访问 Python 包源。
+在**同一终端**先检查是否有旧程序。这一步可以避免提前改动正在使用的虚拟环境。
 
 ```sh
 base="$HOME/.local/share/crisp-chat"
+for item in "$base/app" "$base/venv" "$HERMES_HOME/plugins/crispdesk" "$HOME/.config/systemd/user/crisp-chat.service"
+do
+  if [ -e "$item" ] || [ -L "$item" ]; then printf '已存在 %s\n' "$item"; fi
+done
+```
+
+若列出已装的程序，先看[升级与回退](#升级与回退)。首次安装按顺序执行下方命令，某条失败就先排查。不要用 `sudo`。依赖安装需要访问 Python 包源。
+
+```sh
 python3 -m venv "$base/venv"
 "$base/venv/bin/python" -m pip install -r chat/requirements.txt
 "$base/venv/bin/python" -B scripts/setup_chat.py
@@ -43,7 +81,7 @@ python3 -m venv "$base/venv"
 
 ## 3. 让网关加载渠道
 
-用文本编辑器打开 `$HERMES_HOME/.env`，保留其他配置。新增或更新下面这一行，值要原样写，避免重复。它是渠道内部的固定用户标识。
+用文本编辑器打开 `$HERMES_HOME/.env`，例如 `nano "$HERMES_HOME/.env"`。保留已有配置，只新增或更新下面这一行。值是渠道内部的固定用户标识，不能改成自己的邮箱或系统用户名。使用 nano 时按 Ctrl + O 保存，回车确认路径，再按 Ctrl + X 退出。
 
 ```dotenv
 CRISPDESK_ALLOWED_USERS=crispdesk-owner

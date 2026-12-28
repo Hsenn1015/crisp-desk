@@ -1,0 +1,37 @@
+name: Publish Crisp Desk
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check delivery and build offline packages
+        run: |
+          out="$(mktemp -d)"
+          python3 -B tests/check.py "$out"
+          python3 -B tests/gallery.py
+          python3 -B tests/package.py Crisp-Desk.pyz
+          export HERMES_HOME="$out/empty"
+          mkdir -p "$HERMES_HOME/skills"
+          python3 -B Crisp-Desk.pyz
+          cmp SKILL.md "$HERMES_HOME/skills/crisp-desk/SKILL.md"
+          cp "交付/全部组件预览.html" Crisp-Desk-Gallery.html
+          sha256sum Crisp-Desk.pyz Crisp-Desk-Gallery.html > SHA256SUMS.txt
+      - name: Publish release for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Crisp Desk $GITHUB_REF_NAME" --notes-file docs/release.md \
+            Crisp-Desk-Gallery.html Crisp-Desk.pyz SHA256SUMS.txt
