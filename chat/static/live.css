@@ -1,0 +1,89 @@
+#read .widget:has(>crisp-live) { --cs-host-width:100% }
+:is(#read,#addons-body) crisp-live,.cs-live-static {
+  position:relative; display:block; color:var(--ink); background:var(--paper); border:1px solid var(--cs-line-subtle);
+  border-radius:12px; padding:0 11px; font:13px/1.5 var(--font-text-theme);
+  container-type:inline-size; min-width:0
+}
+.cs-live-static { padding:16px; color:var(--secondary); white-space:pre-wrap }
+/* A floating view uses viewport dimensions, even if the inline card has a saved width or zoom. */
+#read .widget:has(>crisp-live[popover]) { zoom:1!important }
+#read crisp-live[popover] {
+  position:fixed; inset:0; width:min(1500px,98vw)!important; height:96dvh; min-height:0; margin:auto; overflow:auto;
+  display:flex; flex-direction:column; border-radius:14px; padding:0 14px
+}
+#read crisp-live:not([data-side])::backdrop { background:#11182766 }
+#read crisp-live[data-side] {
+  width:46vw!important; inset:0 0 0 auto; height:100dvh; margin:0; border-radius:0; border-width:0 0 0 1px
+}
+#desk:has(crisp-live[data-side]) { margin-right:46vw }
+@media(max-width:1430px) {
+  #desk:has(crisp-live[data-side]) { grid-template-columns:minmax(0,1fr) }
+  #desk:has(crisp-live[data-side]) aside { display:none }
+}
+#read .widget:has(>crisp-live[data-side]) { height:auto }
+#read .widget:has(>crisp-live[data-side]) > :is(.component-edit,.cs-resize-handle) { display:none }
+#read .widget:has(>crisp-live[data-side])::before {
+  content:"已在右侧打开"; padding:11px 14px; display:block; font-size:13px;
+  border-radius:10px; color:var(--secondary); background:var(--wash)
+}
+crisp-live :is(.live-bar,.live-result) {
+  display:flex; align-items:center; gap:6px; min-height:46px; flex:none
+}
+#read crisp-live:not([popover]) .live-bar { padding-right:var(--tool-gap,0px) }
+crisp-live .live-label { white-space:nowrap; color:var(--secondary); overflow:hidden; text-overflow:ellipsis; margin-right:auto }
+crisp-live button { color:var(--secondary); padding:6px 9px; font-weight:550; border-radius:7px; white-space:nowrap; flex:none }
+crisp-live button:hover { background:var(--wash); color:var(--ink) }
+crisp-live .live-run { width:100%; padding:10px 0; display:flex; align-items:center; gap:13px; white-space:normal; text-align:left }
+crisp-live .live-run:hover { background:none }
+crisp-live .live-run strong { display:block; font-size:14px; color:var(--ink); overflow-wrap:anywhere }
+crisp-live .live-run strong+span { display:block; margin-top:3px; font-size:12px; font-weight:400; overflow-wrap:anywhere }
+.live-graphic,.live-go { background:var(--cs-mint-tint); color:var(--h3-color); border-radius:9px; flex:none }
+.live-graphic { width:46px; height:46px; display:grid; place-items:center; font-size:21px; overflow:hidden }
+.live-graphic:has(img) { width:clamp(68px,24cqw,144px); height:auto; aspect-ratio:1.72; background:#f8fafb }
+.live-graphic img { width:100%; height:100%; object-fit:contain }
+.live-go { margin-left:auto; padding:7px 12px }
+.live-run:hover .live-go { background:var(--sage); color:var(--paper) }
+crisp-live .live-status { color:var(--secondary); padding-bottom:9px }
+crisp-live .live-stage { padding:8px 0 12px; border-top:1px solid var(--hair) }
+crisp-live iframe { display:block; border:0; width:100%; height:var(--live-height,clamp(385px,60dvh,600px)) }
+crisp-live .live-options {
+  position:absolute; z-index:5; top:43px; right:10px; display:grid; background:var(--paper); padding:4px;
+  border-radius:10px; border:1px solid var(--hair); box-shadow:0 6px 24px #10192517
+}
+.live-options button { min-height:36px; text-align:left; padding-inline:14px }
+#read .cs-st-has-h>crisp-live:not([popover]) { height:100%; display:flex; flex-direction:column }
+#read :is(.cs-st-has-h>crisp-live,crisp-live[popover]) .live-stage { flex:1; min-height:90px }
+#read :is(.cs-st-has-h>crisp-live,crisp-live[popover]) iframe { height:100% }
+#read .live-result { border-top:1px solid var(--hair); color:var(--secondary); justify-content:flex-end; padding-block:5px }
+#read .live-result span { overflow-wrap:anywhere; max-height:6em; overflow:auto; text-wrap:pretty; margin-right:auto }
+#read .live-result button:last-child { color:var(--h3-color) }
+#read.no-edit .live-result button { display:none }
+#bottom:has(#live-quote:not([hidden])) #latest { display:none }
+@container (max-width:410px) {
+  crisp-live :is(.live-bar,.live-result) { gap:3px }
+  crisp-live button { padding:8px 6px; min-height:40px; font-size:12px }
+  crisp-live .live-label,#read .live-result span { font-size:12px }
+  crisp-live .live-run { gap:8px }
+  .live-go { padding:7px 10px }
+  crisp-live iframe { height:var(--live-height,clamp(340px,54dvh,500px)) }
+  @media (min-height:646px) {
+    #read .live-result:has(button:nth-child(2):not([hidden])) { flex-wrap:wrap }
+    #read .live-result:has(button:nth-child(2):not([hidden])) span:not(:empty) { flex-basis:100%; padding-top:3px }
+  }
+}
+@media (max-height:645px) and (max-width:740px) {
+  #scroll:has(crisp-live[data-running]) + #bottom #latest { display:none }
+  #read crisp-live:not([popover]) iframe { height:var(--live-height,340px) }
+  #read crisp-live[data-running]:not([popover]) .live-stage { padding:0; border:0 }
+  #read crisp-live:not([popover]) :is(.live-bar,.live-result) { min-height:36px; padding-block:0; flex-wrap:nowrap }
+  #read crisp-live:not([popover]) :is(.live-bar,.live-result) button:not(.live-run) { min-height:36px; padding-block:4px }
+  #read crisp-live:not([popover]) .live-result span:not(:empty) {
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-wrap:nowrap; padding-top:0
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .live-run img { transition:transform .22s ease }
+  .live-run:hover img { transform:scale(1.07) }
+  crisp-live[data-running] iframe { animation:live-in .2s ease }
+  @keyframes live-in { from { opacity:.2 } }
+}

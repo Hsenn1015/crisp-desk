@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Crisp Live</title>
+<script>
+'use strict'
+// Only this fixed bootstrap is served. The sandbox and CSP come from HTTP headers.
+// Transfer the port before loading the experiment, never on a subsequent navigation.
+if (parent !== window) {
+  const {port1:port, port2} = new MessageChannel()
+  parent.postMessage('crisp-live-ready', '*', [port2])
+  port.onmessage = event => {
+    const {html, dark, fields, state} = event.data
+    let expanded=!!event.data.expanded
+    function theme(night) {
+      document.documentElement.dataset.theme = night ? 'dark' : 'light'
+    }
+    port.onmessage = e => {
+      if ('dark' in e.data) theme(e.data.dark)
+      if ('expanded' in e.data) {
+        expanded=!!e.data.expanded
+        dispatchEvent(new CustomEvent('crisp-layout',{detail:{expanded}}))
+      }
+    }
+    document.open()
+    document.write('<!doctype html><html><head><meta charset="utf-8"><style>' +
+      'html{color-scheme:light;--ink:#222c3a;--paper:#fff;--mint:#357a65;--line:#dfe6ee}' +
+      'html[data-theme=dark]{color-scheme:dark;--ink:#e5ebf3;--paper:#191d24;--mint:#83cdb4;--line:#394352}' +
+      '*{box-sizing:border-box}body{margin:0;font:14px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-wrap:anywhere}' +
+      'input,button,select{font:inherit;accent-color:var(--mint)}button{cursor:pointer}img,svg,canvas{max-width:100%}</style>')
+    theme(dark)
+    const send=port.postMessage.bind(port)
+    addEventListener('pagehide',()=>send({left:true}),{once:true})
+    window.crispLive=Object.freeze({
+      fields:Object.freeze(fields || {}), state:state || null,
+      get expanded(){return expanded},
+      save(value) {
+        if (!value || typeof value!=='object' || Array.isArray(value)) return
+        const snapshot=JSON.stringify(value)
+        if (snapshot.length<=16384) send({snapshot})
+      },
+      report(text) { if (typeof text==='string') send({state:text.slice(0,240)}) }
+    })
+    addEventListener('keydown', e=>{if(e.key==='Escape')send({escape:true})})
+    addEventListener('error', ()=>send({error:true}), {once:true})
+    addEventListener('unhandledrejection', ()=>send({error:true}), {once:true})
+    addEventListener('DOMContentLoaded', ()=>{
+      send({ready:true})
+      const body=document.body
+      if (!body) return
+      new ResizeObserver(()=>{
+        const css=getComputedStyle(body)
+        const height=Math.ceil(body.getBoundingClientRect().height+parseFloat(css.marginTop)+parseFloat(css.marginBottom))
+        if (height>0) send({height})
+      }).observe(body)
+    }, {once:true})
+    document.write(html.replace(/^\s*<!doctype\s+html\s*>/i,''))
+    document.close()
+  }
+}
+</script>

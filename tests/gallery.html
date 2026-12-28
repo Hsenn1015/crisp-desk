@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self' about:; img-src data:">
+<title>Crisp Sketch · 全部组件预览</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e2d42;--muted:#637186;--line:#dfe6ed;--green:#307766;--mint:#e9f5f1;--soft:#f4f7fa;--blue:#426f9e;--bar:62px;--rail:240px}
+body{margin:0;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#fff}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;border:0;background:none;padding:0}
+button:hover,a:hover{color:var(--green);background:var(--mint)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.top,.brand,.controls,.section-head,.sample-head,.tools,.scope,.intro,.edition,dialog header{display:flex;align-items:center}
+.top{position:sticky;top:0;z-index:4;border-bottom:1px solid var(--line);height:var(--bar);background:white;gap:18px;padding:0 24px}
+.brand{gap:10px;width:calc(var(--rail) - 14px);flex:none;letter-spacing:-.4px;font-size:18px;font-weight:700}
+.brand svg{width:30px;height:30px}
+.controls{flex:1;gap:12px}
+.scope,.edition{background:var(--soft);padding:3px;border-radius:9px;gap:2px}
+.scope button,.edition button{padding:6px 13px;font-size:13px;color:var(--muted);border-radius:6px;white-space:nowrap}
+.scope button[aria-pressed=true],.edition button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 4px #24384e20;font-weight:600}
+.scope small{margin-left:5px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--green)}
+#phone{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+#phone[aria-pressed=true]{background:var(--mint);border-color:#adcfbf;color:var(--green)}
+aside{position:fixed;inset:var(--bar) auto 0 0;width:var(--rail);border-right:1px solid var(--line);background:#f8fafc;overflow-y:auto;scrollbar-width:thin}
+.searchbox{position:sticky;top:0;padding:16px 14px 8px;background:#f8fafc}
+#search{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;background:#fff}
+#jump{display:none}
+nav{padding:0 14px 28px}
+nav h3{font-size:11px;letter-spacing:1.2px;color:var(--muted);padding:17px 10px 4px}
+nav a{display:flex;align-items:center;color:#3d4e62;text-decoration:none;font-size:13.5px;padding:6px 11px;border-radius:7px}
+nav a[aria-current=true]{color:var(--green);background:#e5f1ec;font-weight:600}
+nav a span{margin-left:auto;font-size:11px;color:var(--green)}
+main{margin-left:var(--rail);padding:26px clamp(18px,3vw,54px) 80px}
+.page{max-width:1010px;margin:auto}
+.intro{gap:14px;justify-content:space-between}
+.intro h1{font-size:25px;letter-spacing:-.7px}
+.lead{color:var(--muted);font-size:13px;margin-top:5px}
+.section-head{gap:9px;margin:29px 0 12px}
+h2{font-size:17px;color:var(--green)}
+.section-head:before{content:"";width:4px;height:16px;border-radius:3px;background:var(--green);box-shadow:6px 0 0 -1px #83bfaa;margin-right:5px}
+.section-head:after{content:"";flex:1;height:1px;margin-left:6px;background:var(--line)}
+.section-head span{font:12px ui-monospace,monospace;color:var(--muted)}
+.sample{scroll-margin-top:calc(var(--bar) + 14px);border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-bottom:16px;background:white}
+.sample-head{padding:9px 15px;gap:9px;min-height:48px;border-bottom:1px solid #edf1f4;flex-wrap:wrap}
+.sample-head h3{font-size:15px;letter-spacing:.1px}
+code{font:12px/1.4 ui-monospace,SFMono-Regular,monospace;color:var(--muted)}
+.tools{gap:6px;margin-left:auto;font-size:12px;color:var(--muted)}
+.tools>button,dialog button{padding:6px 8px;border-radius:6px;min-height:32px;color:var(--blue)}
+.tools>button[aria-pressed=true]{background:#eaf2fa}
+.tools .origin{font-size:12px;margin-right:5px}
+.edition{padding:2px;border-radius:7px}
+.edition button{font-size:12px;padding:4px 8px}
+.stage{padding:18px 17px;background:radial-gradient(#dbe3ec 0.75px,transparent 1px) 0 0/18px 18px}
+.stage.dual{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,415px),1fr));gap:22px}
+.stage.dual>div{min-width:0}
+.stage.dual b{display:block;color:var(--muted);font-size:12px;font-weight:600;margin:0 0 10px}
+body:has(.dual) .page{max-width:1660px}
+@media (min-width:1100px){main:has(.dual){padding-inline:20px}.stage.dual{padding-inline:7px;gap:10px}}
+iframe{display:block;border:0;width:100%;margin:auto;height:1px}
+.diagram{display:flex;justify-content:center}
+.diagram>svg{display:block;max-width:100%;height:auto}
+.phone .stage :is(iframe,.diagram){max-width:375px;margin:auto;box-shadow:0 0 0 1px #d7e1ea,0 3px 13px #2545740a;background:white;border-radius:8px}
+.phone .diagram{padding:12px}
+pre{margin:0;background:#f6f9fb;color:#28476b;border-top:1px solid var(--line);padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,monospace;user-select:all}
+#empty{padding-block:40px;color:var(--muted)}
+dialog{border:0;border-radius:12px;padding:0;max-width:96vw;width:1120px;color:var(--ink)}
+dialog::backdrop{background:#15223685}
+dialog header{padding:8px 16px;justify-content:space-between;border-bottom:1px solid var(--line)}
+dialog button{padding-inline:12px}
+#zoomed{overflow:auto;max-height:78dvh;padding:20px}
+#zoomed>svg{width:100%;min-width:920px;display:block;height:auto}
+@media(max-width:900px){
+ :root{--rail:190px}
+ .top{padding:0 14px}.brand{font-size:16px}.scope button{padding:5px 8px}.top{gap:7px}
+ .stage{padding:14px 12px}.sample-head{gap:6px;padding:7px 10px}
+}
+@media(max-width:740px){
+ :root{--bar:93px}
+ .top{padding:7px 12px;flex-wrap:wrap;gap:5px;align-content:center}
+ .brand{font-size:16px;gap:7px;width:auto}.brand svg{width:24px;height:24px}
+ #jump{display:block;margin-left:auto;max-width:46%;height:34px;color:var(--green);font-size:13px}
+ .controls{flex-basis:100%}.scope{width:100%}.scope button{flex:1;font-size:12px;padding:6px 3px}
+ #phone,aside{display:none}
+ main{padding:15px 10px 50px;margin:0}
+ .intro h1{font-size:19px}.intro,.lead{padding-inline:3px}.lead{font-size:12px}
+ .section-head{margin:20px 2px 9px}h2{font-size:15px}
+ .sample{margin-bottom:11px;border-radius:10px}
+ .sample-head{padding:6px 9px;min-height:43px;gap:4px 6px}
+ .sample-head h3{font-size:13px}.sample-head code{display:none}
+ .tools{gap:3px}.tools>button{padding:6px}.edition button{font-size:11.5px;padding:5px 6px}
+ .stage{padding:11px 7px}
+}
+</style>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="3" width="25" height="26" rx="7" transform="rotate(-5 15 15)" fill="#387c6a"/><path d="M9 9.5q3.5-1 7 1 3.5-2 7-1v12q-3.5-1-7 1-3.5-2-7-1zM16 11v11" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>Crisp Sketch</div>
+  <select id="jump" aria-label="跳转到组件"></select>
+  <div class="controls">
+    <div class="scope" role="group" aria-label="切换全部组件样式">
+      <button aria-pressed="true">Hermes<small>41</small></button>
+      <button aria-pressed="false">Obsidian<small>41</small></button>
+      <button aria-pressed="false">同例对照</button>
+    </div>
+    <button id="phone" aria-pressed="false"><svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="1" width="9" height="14" rx="2"/><path d="M6 12.5h2"/></svg>手机宽度</button>
+  </div>
+</header>
+<aside>
+  <div class="searchbox"><input type="search" id="search" placeholder="搜索名称或代码" aria-label="搜索组件"></div>
+  <nav></nav>
+</aside>
+<main><div class="page">
+  <div class="intro"><h1>组件预览</h1></div>
+  <p class="lead">点「同例对照」，用同一段 Markdown 比较 Crisp Desk 实际渲染与 Obsidian 静态预览。主题 0.10.0 · 插件 4.10.2</p>
+  <div id="sections"></div>
+  <p id="empty" hidden>没有匹配的组件，试试其他关键词。</p>
+</div></main>
+<dialog><header><b></b><button>关闭</button></header><div id="zoomed"></div></dialog>
+<script type="application/json" id="gallery-data">@@DATA@@</script>
+<script>
+@@RENDERER@@
+const gallery=JSON.parse(el('gallery-data').textContent)
+const groups=[
+  ['Mermaid 图解','mermaid-flowchart mermaid-sequence'],
+  ['时间与出行','timeline transit budget packing map gantt'],
+  ['数据与比较','bar line waffle heatmap radar quadrant meter vs table'],
+  ['笔记与表达','grid callout flow details text sticky excerpt dogear flip chat stamp badges'],
+  ['创意卡片','ticket mindmap board keys cycle vinyl envelope timer polaroid'],
+  ['排版与画板','row canvas html']
+]
+const sets=[],nav=document.querySelector('nav'),jump=el('jump'),dialog=document.querySelector('dialog')
+const filterButtons=[...document.querySelectorAll('.scope button')]
+const fence=String.fromCharCode(96).repeat(3)
+let filter=0
+function zoom(item){
+  dialog.querySelector('b').textContent=item.title
+  el('zoomed').innerHTML=item.html
+  dialog.showModal()
+  el('zoomed').scrollTo(0,0)
+}
+dialog.querySelector('button').onclick=()=>dialog.close()
+
+// Each preview has its own style scope. Only the bundled Crisp Desk renderer creates live controls.
+function frameFor(stage,item,desk,markdown){
+  if(!desk && item.lang.startsWith('mermaid-')){
+    stage.createDiv({cls:'diagram'}).innerHTML=item.html
+    return ()=>{}
+  }
+  const frame=stage.createEl('iframe',{attr:{title:item.title+(desk?' · Crisp Desk':' · Obsidian'),sandbox:'allow-same-origin'}})
+  const doc=frame.contentDocument
+  const css=doc.createElement('style')
+  css.textContent=(desk?gallery.deskCSS:gallery.css)+'html,body{margin:0;background:transparent;overflow:hidden} .markdown-rendered{display:flow-root} '+(desk?'body.narrow{font-size:13px;line-height:1.58}#read,.narrow #read{width:auto;margin:auto;padding:0;max-width:900px}.day-head{margin-top:0}#read>.widget:last-child{margin-bottom:0}':'')
+  if(stage.closest('.dual'))css.textContent+='.markdown-rendered{padding-block:10px!important}#read>.widget{margin-inline:auto}.cs-block-host>:first-child{margin-block:0!important}'
+  doc.head.append(css)
+  doc.body.className='theme-light'
+  const content=document.createElement('article')
+  content.className='markdown-rendered'
+  if(desk){
+    content.id='read'
+    renderMessage(markdown,content)
+  } else content.innerHTML=item.html
+  doc.body.append(content)
+  function fit(){
+    if(desk)doc.body.classList.toggle('narrow',frame.clientWidth<=480)
+    // The original meter keeps all ten keys and both labels on one line.
+    else if(frame.clientWidth && item.lang==='sketch-meter')
+      content.style.zoom=Math.min(1,frame.clientWidth/334)
+    const h=Math.ceil(content.getBoundingClientRect().height)
+    if(h && frame.height!==String(h)) {
+      frame.height=h
+      frame.style.height=h+'px'
+    }
+  }
+  const watch=new ResizeObserver(fit)
+  watch.observe(content)
+  watch.observe(frame)
+  fit()
+  return ()=>watch.disconnect()
+}
+function makeItem(section,links,item){
+  const id=item.lang
+  const diagram=id.startsWith('mermaid-')
+  const card=section.createEl('section',{cls:'sample',attr:{id}})
+  const bar=card.createDiv({cls:'sample-head'})
+  bar.createEl('h3',{text:item.title})
+  bar.createEl('code',{text:id})
+  const tools=bar.createDiv({cls:'tools'})
+  const link=links.createEl('a',{text:item.title,attr:{href:'#'+id}})
+  const stage=card.createDiv({cls:'stage'})
+  const raw=card.createEl('pre')
+  raw.hidden=true
+  const src=fence+(diagram?'mermaid':id)+'\n'+item.source.trim()+'\n'+fence
+  let disconnect,edition
+  function draw(desk){
+    if(disconnect)disconnect()
+    stage.empty()
+    stage.classList.toggle('dual',desk===null)
+    raw.textContent=desk?item.desk:src
+    if(big)big.hidden=desk
+    if(desk!==null) return disconnect=frameFor(stage,item,desk,item.desk)
+    const cleanups=['Crisp Desk','Obsidian'].map((name,i)=>{
+      const side=stage.createDiv()
+      side.createEl('b',{text:name})
+      return frameFor(side,item,i===0,src)
+    })
+    disconnect=()=>cleanups.forEach(stop=>stop())
+  }
+  const setEdition=desk=>{
+    if(edition===desk)return
+    edition=desk
+    tools.querySelectorAll('.edition button').forEach((b,i)=>b.setAttribute('aria-pressed',(i===0)===desk))
+    draw(desk)
+  }
+  const tabs=tools.createDiv({cls:'edition',attr:{role:'group','aria-label':item.title+'的展示方式'}})
+  tabs.createEl('button',{text:'Hermes'}).onclick=()=>setEdition(true)
+  tabs.createEl('button',{text:'Obsidian'}).onclick=()=>setEdition(false)
+  const big=diagram?tools.createEl('button',{text:'放大'}):null
+  if(big)big.onclick=()=>zoom(item)
+  const show=tools.createEl('button',{text:'源码',attr:{'aria-pressed':false}})
+  show.onclick=()=>{
+    raw.hidden=!raw.hidden
+    show.setAttribute('aria-pressed',!raw.hidden)
+    show.textContent=raw.hidden?'源码':'收起'
+  }
+  setEdition(true)
+  return {card,link,item,setEdition}
+}
+for (const [title,keys] of groups){
+  const links=nav.createDiv()
+  links.createEl('h3',{text:title})
+  const section=el('sections').createDiv({cls:'group'})
+  const head=section.createDiv({cls:'section-head'})
+  head.createEl('h2',{text:title})
+  const count=head.createSpan()
+  const items=keys.split(' ').map(key=>makeItem(section,links,gallery.items.find(x=>x.lang===key||x.lang==='sketch-'+key)))
+  sets.push({title,section,links,items,count})
+}
+function applyFilter(reset=false){
+  const term=el('search').value.trim().toLowerCase()
+  jump.empty()
+  jump.createEl('option',{text:'跳到组件 ↓',attr:{value:''}})
+  for(const g of sets){
+    const menu=jump.createEl('optgroup',{attr:{label:g.title}})
+    let count=0
+    for(const {item,card,link,setEdition} of g.items){
+      const matches=(item.title+' '+item.lang+' '+g.title).toLowerCase().includes(term)
+      const visible=matches
+      card.hidden=link.hidden=!visible
+      if(!visible)continue
+      if(reset)setEdition(filter===2?null:filter===0)
+      menu.createEl('option',{text:item.title,attr:{value:item.lang}})
+      count++
+    }
+    g.section.hidden=g.links.hidden=!count
+    g.count.textContent=String(count).padStart(2,'0')
+    if(!count)menu.remove()
+  }
+  el('empty').hidden=jump.options.length>1
+  window.scrollTo(0,0)
+  highlight()
+}
+function highlight(){
+  const visible=sets.flatMap(g=>g.items).filter(x=>!x.card.hidden)
+  const top=document.querySelector('.top').offsetHeight+55
+  const current=visible.find(x=>x.card.getBoundingClientRect().bottom>top)||visible.at(-1)
+  for(const x of visible)x.link.setAttribute('aria-current',x===current)
+}
+filterButtons.forEach((b,i)=>b.onclick=()=>{
+  filter=i
+  filterButtons.forEach(tab=>tab.setAttribute('aria-pressed',tab===b))
+  el('search').value=''
+  applyFilter(true)
+})
+el('phone').onclick=()=>el('phone').setAttribute('aria-pressed',document.body.classList.toggle('phone'))
+el('search').oninput=()=>applyFilter()
+jump.onchange=()=>{
+  if(jump.value)el(jump.value).scrollIntoView()
+  jump.selectedIndex=0
+}
+window.addEventListener('scroll',highlight,{passive:true})
+applyFilter()
+if(location.hash)requestAnimationFrame(()=>el(location.hash.slice(1))?.scrollIntoView())
+</script>
+</html>

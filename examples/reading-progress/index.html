@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阅读进度</title>
+<style>
+body{max-width:620px;margin:auto;padding:8px 4px;color:var(--ink,#222c3a);background:var(--paper,#fff);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer,label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+#title{font-size:16px;overflow-wrap:anywhere}
+#percent{font-size:22px;color:var(--mint,#357a65);font-weight:650}
+#page{display:block;width:100%;height:40px;margin:4px 0;cursor:pointer;accent-color:var(--mint,#357a65)}
+#current{box-sizing:border-box;width:5em;min-height:36px;text-align:center;color:inherit;background:transparent;border:1px solid var(--line,#dfe6ee);border-radius:8px;font:inherit;font-size:16px}
+#remaining{font-size:13px;color:var(--mint,#357a65)}
+html[data-theme=dark] input{color-scheme:dark}
+</style>
+</head>
+<body>
+<header><strong id="title"></strong><output id="percent" for="page current"></output></header>
+<input type="range" id="page" min="0" aria-label="调整已读页数">
+<footer>
+  <label>已读 <input type="number" id="current" min="0" inputmode="numeric" aria-label="已读页数"><span id="total"></span></label>
+  <span id="remaining"></span>
+</footer>
+<script>
+const live = window.crispLive
+const fields = live?.fields || {}
+const by = id => document.getElementById(id)
+const title = fields.书名 || '城市观察手记'
+const total = Math.min(999999, Math.max(1, Math.floor(Number(fields.总页数) || 240)))
+const slider = by('page'), input = by('current')
+by('title').textContent = title
+by('total').textContent = '/ ' + total + ' 页'
+slider.max = input.max = total
+
+function show(value) {
+  const page = Math.min(total, Math.max(0, Math.floor(Number(value) || 0)))
+  const percent = Math.floor(page * 100 / total) + '%'
+  slider.value = input.value = page
+  by('percent').textContent = percent
+  by('remaining').textContent = page === total ? '已读完' : '还剩 ' + (total - page) + ' 页'
+  live?.report('《' + title.slice(0, 80) + '》已读 ' + page + ' / ' + total + ' 页（' + percent + '）')
+  live?.save({page})
+}
+slider.oninput = () => show(slider.value)
+input.oninput = () => { if (input.value !== '') show(input.value) }
+input.onblur = () => { if (input.value === '') input.value = slider.value }
+show(live?.state?.page ?? fields.已读页数 ?? 86)
+</script>
+</body>
+</html>

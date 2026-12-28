@@ -1,0 +1,52 @@
+.mermaid {
+  --dg-edge:#405f87;
+  background:var(--cs-card-bg);
+  border-radius:var(--cs-radius);
+  padding:16px clamp(12px,3%,40px) 10px;
+  text-align:right;
+}
+.theme-dark .mermaid{--dg-edge:var(--interactive-accent)}
+.dg-scroll{overflow:auto;max-height:74vh}
+.dg-scroll svg {
+  display:block;
+  max-width:100%;
+  height:auto;
+  margin:auto;
+  font:500 14px var(--font-text-theme);
+  text-anchor:middle;
+  fill:var(--h1-color);
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.dg-scroll.dg-large svg{max-width:none}
+.mermaid button{padding:3px 10px;border-radius:7px;font-size:12px;color:var(--link-color);font-weight:600}
+.mermaid button:hover{background:var(--cs-accent-tint)}
+.dg-node{font-size:15px;font-weight:680;--dg-bg:var(--cs-card-bg)}
+.dg-tone1{--dg-bg:var(--cs-accent-tint)}
+.dg-tone2{--dg-bg:var(--cs-mint-tint)}
+.dg-tone3{--dg-bg:var(--cs-amber-tint)}
+.dg-card{stroke:var(--cs-ink);stroke-width:1.85px;fill:var(--dg-bg);filter:drop-shadow(3px 3px 0 var(--cs-shadow))}
+.dg-person,.dg-node .dg-line{fill:none;stroke:var(--dg-edge);stroke-width:2px}
+.dg-edge{stroke:var(--dg-edge);fill:none;stroke-width:2px}
+.dg-tip{fill:var(--dg-edge);stroke-width:1px}
+.dg-dash{--dg-edge:var(--cs-mint)}
+.dg-dash .dg-line{stroke-dasharray:7 4;stroke-linecap:butt}
+.dg-heavy .dg-line{stroke-width:3.5px}
+.dg-tag,.dg-bar{fill:var(--cs-accent-tint)}
+.dg-label{fill:var(--dg-edge);font-weight:600}
+.dg-life{stroke:var(--cs-line-mid);stroke-width:1.65px;stroke-dasharray:6 5}
+.dg-frame{stroke:var(--text-faint);stroke-width:1.55px;stroke-dasharray:6 4;fill:none}
+rect.dg-frame{fill:var(--cs-line-mid);fill-opacity:.08}
+.dg-kind{fill:var(--cs-coral-tint)}
+.dg-kind+.dg-label,.dg-kind+.dg-label+.dg-label{fill:var(--cs-coral);font-weight:650}
+.dg-kind+.dg-label{font-size:13px}
+.dg-bar,.dg-note{stroke:var(--cs-ink);stroke-width:1.5px}
+.dg-note{fill:var(--cs-amber-tint);stroke-width:1.6px}
+.dg-number{fill:var(--cs-coral)}
+.dg-index{font-size:12px;font-weight:700;fill:var(--text-on-accent)}
+@media(pointer:coarse){.mermaid button{min-height:36px;min-width:48px}}
+@media print {
+  .mermaid button{display:none}
+  .dg-scroll{overflow:visible;max-height:none}
+  .dg-scroll.dg-large svg{max-width:100%}
+}

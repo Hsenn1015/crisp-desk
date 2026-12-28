@@ -1,0 +1,42 @@
+# Local deliveries, design prototypes and machine-specific launchers
+/交付/
+/channel/
+/*.command
+/*.sh
+*.webloc
+*.pyz
+*.bundle
+*.zip
+/dist/
+
+# Private deployments and exports
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+.hermes/
+state/
+messages/
+inbox/
+inbox.html
+收件箱.html
+Crisp-*-message.*
+Crisp-*-report.*
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.bak
+
+# Local tooling
+.DS_Store
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+node_modules/
+.idea/
+.vscode/

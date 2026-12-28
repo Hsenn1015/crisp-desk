@@ -1,0 +1,20 @@
+[Unit]
+Description=Crisp Desk private Hermes chat
+After=hermes-gateway.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/crisp-chat/app
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=CRISP_BIND=127.0.0.1 CRISP_OWNER=127.0.0.1 CRISP_PORT=8417
+EnvironmentFile=-%h/.config/crisp-chat/connection.env
+ExecStart=%h/.local/share/crisp-chat/venv/bin/python chat/server.py --bind ${CRISP_BIND} --port ${CRISP_PORT} --owner ${CRISP_OWNER} --state %h/.local/share/crisp-chat/state
+Restart=on-failure
+RestartSec=15
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

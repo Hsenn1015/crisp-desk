@@ -1,0 +1,13 @@
+#live-quote {
+  display:flex; align-items:center; gap:4px; margin:0 3px 6px;
+  background:var(--cs-mint-tint); color:var(--h3-color); border-radius:12px;
+  font-size:13px; line-height:1.5
+}
+#live-quote button { display:flex; align-items:center; min-height:38px; border-radius:10px }
+#live-quote svg { width:16px; height:16px; flex:none }
+#quote-jump { min-width:0; flex:1; gap:9px; text-align:left; padding:6px 0 6px 13px }
+#quote-jump span { max-height:4.5em; overflow:auto; overflow-wrap:anywhere; scrollbar-width:thin }
+#quote-remove { width:40px; justify-content:center; flex:none }
+@media (hover:hover) {
+  #live-quote button:hover { background:color-mix(in srgb,currentColor 7%,transparent) }
+}

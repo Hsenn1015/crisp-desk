@@ -1,0 +1,5 @@
+name: crispdesk
+label: Crisp Desk
+kind: platform
+version: 1.0.0
+description: Private Crisp Desk chat over a per-user Unix socket.

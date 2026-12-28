@@ -1,0 +1,78 @@
+#addons-panel {
+  width:min(540px,95vw); max-width:100%; max-height:90dvh; padding:0;
+  border-radius:18px; border:1px solid var(--hair); background:var(--paper);
+  color:var(--ink); box-shadow:0 15px 60px #1019251c
+}
+#addons-panel[open] { display:flex; flex-direction:column }
+#addons-panel::backdrop { background:#1118274d }
+#addons-panel .dialog-head { flex:none }
+#addons-body { overflow:auto; overscroll-behavior:contain; padding:14px 18px; min-height:100px }
+#addons-msg { color:var(--danger); font-size:13px; white-space:pre-line; overflow:auto }
+#addons-msg:not(:empty) { padding:10px 18px 14px; border-top:1px solid var(--hair) }
+.addon-tools,.addon-row,.addon-head { display:flex; align-items:center; gap:5px }
+.addon-tools { margin-block:0 10px; flex-wrap:wrap }
+.addon-row { border-top:1px solid var(--hair); padding-block:11px }
+.addon-row>div:first-child,.addon-tools>strong,.addon-head strong { margin-right:auto; overflow-wrap:anywhere; min-width:0 }
+.addon-info,.addon-grid span { font-size:12.5px; color:var(--secondary); overflow-wrap:anywhere }
+#addons-body>.addon-info { margin:6px 0 10px }
+#addons-body :is(.addon-tools,.addon-row) button,.addon-quote {
+  min-height:36px; border-radius:9px; font-size:13px; color:var(--secondary);
+  flex:none; padding-inline:9px
+}
+#addons-body :is(.addon-row,.addon-tools) button:hover,.addon-quote:hover { background:var(--wash); color:var(--ink) }
+#addons-body .addon-tools .addon-primary { background:var(--ink); color:var(--paper); padding-inline:14px }
+#addons-body :is(.addon-row,.addon-tools) .addon-use,.addon-quote,.addon-head span { background:var(--cs-mint-tint); color:var(--h3-color) }
+.addon-form label { display:block; font-size:13px; font-weight:550; margin:0 0 12px }
+.addon-form :is(input,textarea) {
+  border:1px solid var(--hair); color:inherit; background:var(--wash); padding:10px;
+  display:block; width:100%; border-radius:9px; font:inherit; font-weight:400; margin-top:4px
+}
+.addon-form textarea { min-height:102px; resize:vertical }
+.addon-preview {
+  border:1px solid var(--cs-line-subtle); border-radius:12px; padding:14px 16px;
+  background:var(--paper); line-height:1.55; color:var(--ink); font-size:14px; overflow-wrap:anywhere
+}
+#addons-body .addon-preview { margin-block:10px 15px }
+.addon-head { padding-right:var(--tool-gap,0px) }
+.addon-head span { font-size:12px; border-radius:6px; padding:2px 7px }
+.addon-plain { white-space:pre-wrap; color:var(--secondary); margin-top:6px }
+.addon-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr)); gap:9px; margin-top:11px }
+.addon-grid>div { padding:8px 11px; border-radius:8px; background:var(--wash) }
+.addon-grid b { display:block; font-weight:550; white-space:pre-wrap }
+.addon-quote { margin-top:10px }
+#read.no-edit .addon-quote { display:none }
+#read [data-kind=sketch-draft] { --cs-host-width:680px }
+#read .draft-actions {
+  display:flex; flex:none; gap:6px; flex-wrap:wrap; align-items:center;
+  border-top:1px solid var(--hair); padding-block:7px
+}
+#read .addon-preview .draft-actions { margin-top:12px; padding-bottom:0 }
+#read .draft-actions button {
+  min-height:36px; padding-inline:10px; border-radius:8px;
+  font-size:13px; font-weight:550; color:var(--secondary); white-space:nowrap
+}
+#read .draft-actions button:hover { color:var(--ink); background:var(--wash) }
+#read .draft-actions .draft-save { margin-left:auto; background:var(--ink); color:var(--paper) }
+#read .draft-actions .draft-save:hover:not(:disabled) { background:var(--h3-color); color:var(--paper) }
+#read .draft-actions .draft-save:disabled { background:var(--cs-mint-tint); color:var(--h3-color) }
+#read .draft-feedback:not(:empty) { font-size:12px; color:var(--secondary); padding-bottom:8px; overflow-wrap:anywhere }
+#read .draft-fields { padding-block:9px; border-top:1px solid var(--hair); max-height:30dvh; overflow:auto }
+#read .draft-fields label { display:grid; align-items:center; grid-template-columns:minmax(50px,25%) 1fr; margin-bottom:6px; gap:8px; overflow-wrap:anywhere }
+#read .draft-fields input {
+  font:inherit; border-radius:7px; background:var(--wash); border:1px solid var(--hair);
+  padding:6px 9px; min-width:0; width:100%; color:var(--ink)
+}
+#read.no-edit :is(.draft-actions,.draft-fields,.draft-feedback) { display:none }
+.draft-follow { display:flex; flex:none; gap:5px; min-height:38px; align-items:center; cursor:pointer; font-size:12px }
+.draft-follow input { accent-color:var(--sage); margin:0 }
+@media(max-width:500px) {
+  #read .draft-actions { gap:3px }
+  #read .draft-actions button { padding:6px 7px; font-size:12px; min-height:40px }
+  #read .draft-fields input { font-size:16px }
+  #addons-body { padding:12px }
+  #addons-body .addon-row { flex-wrap:wrap }
+  #addons-body .addon-row>div:first-child { width:100% }
+  .addon-form :is(input,textarea) { font-size:16px }
+  #addons-body :is(.addon-row,.addon-tools) button { min-height:40px }
+  #addons-panel { margin:auto auto max(10px,env(safe-area-inset-bottom)) }
+}

@@ -1,0 +1,117 @@
+/* Controls stay outside the normal card flow and never replace its click action. */
+#read [data-block], #component-preview>.widget { position:relative }
+#edit-components[aria-pressed=true] { background:var(--cs-mint-tint); color:var(--sage) }
+#read .component-edit {
+  position:absolute; z-index:4; top:4px; right:4px; width:30px; height:30px; padding:0;
+  display:grid; place-items:center; color:var(--secondary); background:var(--paper);
+  border:1px solid var(--hair); box-shadow:0 2px 7px #11264016; border-radius:9px;
+  opacity:0; pointer-events:none
+}
+#read .component-edit svg { height:17px; width:17px }
+#read .component-edit:is(:hover,:focus-visible) { color:var(--sage); border-color:var(--cs-mint) }
+#read.no-edit :is(.component-edit,.cs-resize-handle) { display:none }
+#read [data-block] { isolation:isolate }
+#read [data-block]>.component-edit,#read .cs-resize-handle,#read .resizing::after {
+  translate:0 var(--grip-y,0px)
+}
+#read .cs-resize-handle {
+  position:absolute; right:0; bottom:0; z-index:5; width:24px; height:24px;
+  pointer-events:none; opacity:0; touch-action:none; user-select:none; -webkit-user-select:none;
+  color:var(--sage); cursor:nwse-resize; border-radius:6px
+}
+#read [data-resize=w] { bottom:calc(50% - 13px); width:14px; height:26px; cursor:ew-resize }
+#read [data-resize=h] { right:calc(50% - 13px); width:26px; height:14px; cursor:ns-resize }
+#read .cs-resize-handle::after {
+  content:""; position:absolute; background:currentColor; border-radius:4px;
+  box-shadow:0 0 0 1px var(--paper)
+}
+#read [data-resize=w]::after { inset:4px 2px 4px auto; width:3px }
+#read [data-resize=h]::after { inset:auto 4px 2px 4px; height:3px }
+#read [data-resize=wh]::after {
+  inset:auto 5px 5px auto; width:10px; height:10px; background:none;
+  border:solid currentColor; border-width:0 2px 2px 0; border-radius:0 0 4px 0; box-shadow:none
+}
+#read .cs-resize-handle:hover { background:var(--cs-mint-tint) }
+#read.edit-mode .cs-resize-handle,#read .resizing>.cs-resize-handle { opacity:1; pointer-events:auto }
+#read .resizing::after {
+  content:attr(data-size); position:absolute; bottom:8px; right:28px; z-index:6;
+  background:var(--ink); color:var(--paper); padding:3px 8px; border-radius:6px;
+  white-space:nowrap; font:550 11px/1.5 var(--font-monospace-theme); pointer-events:none
+}
+@media (hover:hover) {
+  #read [data-block]:hover>:is(.component-edit,.cs-resize-handle) { opacity:1; pointer-events:auto }
+  #read [data-block]:is(:hover,.resizing) { --tool-gap:32px }
+}
+@media (pointer:coarse) {
+  #read [data-resize=wh] { width:34px; height:34px }
+  #read [data-resize=w] { width:22px; height:34px; bottom:calc(50% - 17px) }
+  #read [data-resize=h] { width:34px; height:22px; right:calc(50% - 17px) }
+  #read.edit-mode [data-block]>.sketch-budget .trip-cost { padding-right:24px }
+  #read.edit-mode [data-block]:not(.cs-st-has-h) { min-height:76px }
+}
+#read.edit-mode [data-block],#read [data-block]:has(>.component-edit:focus-visible) { --tool-gap:38px }
+#read [data-block]>.sketch-transit .trip-head { padding-right:max(var(--trip-pad),var(--tool-gap,0px) + 8px) }
+#read [data-block]>:is(.sketch-map,.sketch-timer,.sketch-vinyl) :is(.trip-head,.cs-tm-top,.sketch-vinyl-head) {
+  padding-right:var(--tool-gap,0px)
+}
+#read [data-block]>.cs-canvas-root>.cv-tools { padding-right:calc(6px + var(--tool-gap,0px)) }
+#read [data-block]>.mermaid>button { margin-right:var(--tool-gap,0px) }
+#read.edit-mode .component-edit,#read .component-edit:focus-visible { opacity:1; pointer-events:auto }
+#read.edit-mode [data-block],#read [data-block].resizing { outline:1px dashed var(--cs-mint); outline-offset:2px; border-radius:8px }
+#read [data-block].resizing { outline-style:solid; user-select:none }
+#read.edit-mode .component-edit { color:var(--sage) }
+#source-version { color:var(--sage); font-weight:550 }
+
+#component-editor {
+  background:var(--paper); color:var(--ink); width:min(1100px,95vw); padding:0;
+  border:1px solid var(--hair); border-radius:18px; overflow:hidden;
+  max-height:90dvh; box-shadow:0 16px 54px #0b192626
+}
+#component-editor[open] { display:flex; flex-direction:column }
+#component-editor .dialog-head { flex:none; padding-block:3px }
+.component-work { display:grid; grid-template-columns:minmax(0,1fr) clamp(300px,30vw,355px); min-height:0; height:min(565px,69dvh) }
+#component-preview {
+  padding:28px 20px; overflow:auto; container-type:inline-size; font-size:15px; min-width:0;
+  background:radial-gradient(color-mix(in srgb,var(--text-faint) 26%,transparent) .9px, transparent 1px) 0 0 / 20px 20px
+}
+#component-preview>.widget { margin-block:0; outline:1px dashed var(--cs-mint); outline-offset:4px; border-radius:6px }
+#component-preview .cs-resize-corner {
+  position:absolute; right:0; bottom:0; height:22px; width:22px; cursor:nwse-resize; touch-action:none;
+  z-index:5; color:var(--sage); background:var(--paper); border-radius:6px; box-shadow:0 1px 5px #11264022
+}
+.cs-resize-corner:after { content:""; position:absolute; inset:5px; border:solid currentColor; border-width:0 2px 2px 0; border-radius:2px }
+.component-options { overflow:auto; overscroll-behavior:contain; padding:16px; border-left:1px solid var(--hair); min-width:0 }
+#component-editor label { display:grid; min-width:0; gap:4px; color:var(--secondary); font-size:12px }
+.component-dims { display:grid; grid-template-columns:1fr 1fr auto; gap:9px; align-items:end }
+.component-dims button,.component-foot button { font-size:13px; min-height:36px; padding:5px 10px; border-radius:8px; color:var(--secondary); background:var(--wash) }
+.component-dims button:hover,.component-dims button[aria-pressed=true],#component-reset:hover { color:var(--sage); background:var(--cs-mint-tint) }
+#component-editor :is(input:not([type=range]),select,textarea) {
+  width:100%; background:var(--paper); color:var(--ink); font:inherit; font-size:14px;
+  border:1px solid var(--cs-line-mid); border-radius:8px; min-height:36px; padding:5px 8px; min-width:0
+}
+#component-editor :is(input,select,textarea):focus-visible { outline:1.5px solid var(--sage); outline-offset:0 }
+#component-editor .component-zoom { display:flex; gap:10px; margin:14px 0 9px; align-items:center }
+.component-zoom input { flex:1; min-width:0; accent-color:var(--sage) }
+.component-zoom output { min-width:38px; text-align:right; font-variant-numeric:tabular-nums }
+#component-tabs { margin:18px 0 12px }
+#component-tabs button:disabled { opacity:.5 }
+#component-form label { margin-top:8px }
+#component-editor #component-source { resize:vertical; font:13px/1.65 var(--font-monospace-theme); min-height:218px; tab-size:2 }
+.component-foot { display:flex; align-items:center; flex:none; padding:10px 16px; gap:8px; border-top:1px solid var(--hair) }
+.component-foot span { color:var(--secondary); font-size:12px; margin-left:auto }
+#component-save { background:var(--sage); color:var(--paper); padding-inline:22px; font-weight:600 }
+#component-save:disabled { opacity:.45 }
+#component-error { padding:8px 16px; color:var(--danger); font-size:13px; background:var(--cs-coral-tint) }
+@media (max-width:740px) {
+  #component-editor { width:100%; max-width:none; max-height:96dvh; margin:auto 0 0; border-radius:16px 16px 0 0 }
+  .component-work { grid-template-columns:100%; grid-template-rows:minmax(98px,35%) minmax(0,1fr); height:73dvh }
+  #component-preview { padding:12px 16px; font-size:13.5px }
+  .component-options { padding:11px 14px 18px; border-top:1px solid var(--hair); border-left:0 }
+  #component-editor :is(input:not([type=range]),select,#component-source) { font-size:16px; min-height:39px }
+  .component-foot { padding:9px 12px max(10px,env(safe-area-inset-bottom)); gap:5px }
+  .component-foot span { font-size:11px; text-align:right }
+  .component-foot button { white-space:nowrap; min-height:40px }
+  #component-save { padding-inline:15px }
+  #top:has(#edit-components:not([hidden])) { gap:3px; padding-inline:4px }
+  #read.edit-mode .component-edit { height:36px; width:36px }
+}

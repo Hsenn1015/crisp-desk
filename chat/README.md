@@ -1,0 +1,171 @@
+# 把 Crisp Desk 接到自己的 Hermes
+
+想看效果可以先回[首页](../README.md)离线预览。只要在现有渠道收报告，按[投递指南](../docs/组件与投递.md)安装技能即可。下面是在自己的电脑和手机上双向聊天的完整做法。
+
+**这是一人多设备的设计。** 所有已配对浏览器共用这台 Hermes 的聊天、记忆、工具权限，也可以安装和启停组件。把源码分享给朋友，让对方独立部署。请勿共享自己的访问地址、配对码、数据库或登录环境。
+
+## 1. 先确认 Hermes 可以独立工作
+
+在运行 Hermes 的 Linux 主机上操作，使用网关所属的普通用户。需要 Python 3.11+、`venv`、`pip`、用户级 systemd 和可用的模型配置。下文从源码根目录执行，那里同时有 `install.py` 和 `chat/`。仅浏览网页的手机和电脑无需安装 Python。
+
+```sh
+python3 --version
+hermes --version
+export HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+test -d "$HERMES_HOME/skills" && echo "已找到技能目录"
+systemctl --user status hermes-gateway.service --no-pager
+```
+
+- 如果还没安装 Hermes，按 [Hermes Agent 官方指南](https://github.com/NousResearch/hermes-agent)安装并运行 `hermes setup`。先在 `hermes` 中对话一次，确认模型能回复。密钥只填到自己的 Hermes 配置。
+- 尚无网关用户服务时，可用 `hermes gateway install` 安装。已有服务请沿用它，先核对运行账户、服务名和配置目录。参见 [Hermes 网关命令](https://github.com/NousResearch/hermes-agent/blob/main/hermes_cli/subcommands/gateway.py)。
+- 使用自定义目录时，把上面的 `HERMES_HOME` 改成网关实际使用的绝对路径。若网关在容器或别的用户下，先统一运行环境。网页进程要能访问同一用户的 `/run/user/<uid>/crispdesk.sock` 和聊天数据库。单纯把网页放到另一个容器里无法连通网关。
+
+## 2. 安装网页、插件和技能
+
+首次安装在**同一终端**依次执行，某条失败就先排查。不要用 `sudo`。依赖安装需要访问 Python 包源。
+
+```sh
+base="$HOME/.local/share/crisp-chat"
+python3 -m venv "$base/venv"
+"$base/venv/bin/python" -m pip install -r chat/requirements.txt
+"$base/venv/bin/python" -B scripts/setup_chat.py
+```
+
+看到「已放置聊天服务、渠道插件和技能。尚未启用。」就可以继续。脚本会保留已有的相同技能，遇到不同版本或已有程序就停下。[升级办法见下文](#升级与回退)。
+
+| 放在哪里 | 有什么用 |
+| --- | --- |
+| `~/.local/share/crisp-chat/app/` 和 `venv/` | 网页程序、阅读器和它自己的 Python 环境 |
+| `$HERMES_HOME/plugins/crispdesk/` | 让网关识别新的聊天渠道 |
+| `$HERMES_HOME/skills/crisp-desk/` | 让 Hermes 知道何时用哪些组件、如何生成报告 |
+| `~/.config/systemd/user/crisp-chat.service` | 启动网页服务，默认只监听本机 |
+| `~/.local/share/crisp-chat/state/` | 运行后产生的 `chat.sqlite3`、收藏组件 `components/` 和本地作品 `live/`，均为私人数据 |
+
+## 3. 让网关加载渠道
+
+用文本编辑器打开 `$HERMES_HOME/.env`，保留其他配置。新增或更新下面这一行，值要原样写，避免重复。它是渠道内部的固定用户标识。
+
+```dotenv
+CRISPDESK_ALLOWED_USERS=crispdesk-owner
+```
+
+启用插件。技能名带连字符，渠道插件名连写。参见 [Hermes 插件说明](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/plugins.md)。
+
+```sh
+hermes plugins enable crispdesk
+hermes skills list
+```
+
+检查列表里有 `crisp-desk`。核对 `$HERMES_HOME/config.yaml` 的 `plugins.enabled` 列表里包含 `crispdesk`。如需手动添加，合并到原列表，保留已启用的其他插件。下面只展示相关部分。
+
+```yaml
+plugins:
+  enabled:
+    - crispdesk
+```
+
+等网关当前任务结束再重启，其他渠道也会短暂重连。
+
+```sh
+systemctl --user daemon-reload
+systemctl --user restart hermes-gateway.service
+systemctl --user enable --now crisp-chat.service
+systemctl --user is-active hermes-gateway.service crisp-chat.service
+test -S "/run/user/$(id -u)/crispdesk.sock" && echo "渠道套接字已就绪"
+curl --noproxy '*' -fsS http://127.0.0.1:8417/ -o /dev/null && echo "网页已就绪"
+```
+
+应看到两行 `active` 和两条就绪消息。网关启动可能需要一些时间。套接字只允许当前用户访问，保留默认权限。若只在 SSH 登录时服务才运行，请让主机管理员检查用户服务的开机与登出策略。
+
+## 4. 发出第一条消息
+
+在主机本地浏览器打开 [http://127.0.0.1:8417/](http://127.0.0.1:8417/)。若服务装在远端 NAS，在**自己的电脑**另开终端，执行下面的命令，把 `my-gateway` 换成自己的 SSH 别名。保持终端打开，再访问同一个链接。
+
+```sh
+ssh -N -L 127.0.0.1:8417:127.0.0.1:8417 my-gateway
+```
+
+点「在这台电脑上打开聊天」，新建聊天。按以下顺序验收。
+
+1. 发送 `/status`，应看到 Hermes 的会话信息。能打开网页只说明网页服务已启动。
+2. 发送「把周一到周五读的 10、16、9、20、15 页画成柱状图」，然后问「哪天最多？」。应能看到图表，并接着回答周四读了 20 页。
+3. 发送「做个可以收藏的阅读进度环，书名《山间来信》，已读 90 页，共 240 页，能拖动滑块」。点「预览」试用，再点「继续调整」让它加上剩余页数。满意后点「收藏为组件」，在另一个会话用「组件管理 → 带入聊天」复用。也可[直接导入示例](../docs/组件与投递.md#在聊天中创建和收藏)。
+
+登录依据是服务器看到的来源 IP。默认 `127.0.0.1` 意味着同主机其他进程或能向此端口做 SSH 转发的人也可能获得权限。只在自己控制的机器上使用。**不要把默认入口交给反向代理或公网隧道**，也不要让转发端口对外监听。
+
+## 5. 手机和电脑一起用
+
+### 方案 A · 个人 Tailscale 网络
+
+让服务器、个人电脑和手机加入同一个受信任的 Tailscale 网络，并确认访问规则允许这两台设备连到服务器的 TCP 8417。分别在**服务器和电脑**运行 `tailscale ip -4`，或在设备列表查看各自的地址。参见 [Tailscale 设备地址](https://tailscale.com/docs/concepts/tailscale-ip-addresses)和 [CLI](https://tailscale.com/docs/reference/tailscale-cli)。
+
+在服务器上用 `mkdir -p "$HOME/.config/crisp-chat"` 建目录。创建 `~/.config/crisp-chat/connection.env`，按下面示例填写，两个 IP 都要换。第一行填服务器，第二行填有权生成配对码的个人电脑。这里只接受回环或 `100.64.0.0/10` 中的 IPv4 地址。
+
+```dotenv
+CRISP_BIND=100.80.0.10
+CRISP_OWNER=100.80.0.20
+CRISP_PORT=8417
+```
+
+1. 执行 `systemctl --user restart crisp-chat.service`。现在服务改为监听私网地址，前一步的回环链接和 SSH 转发不再适用。
+2. 电脑直接打开 `http://100.80.0.10:8417/`，替换成服务器 IP，点「在这台电脑上打开聊天」。右上角「··· → 连接手机」生成配对码。
+3. 手机连好 Tailscale，扫码，或打开同一网址手动输入 8 位配对码。码只用一次，5 分钟内有效。找到刚才的聊天并追问，电脑也应看到新回复。
+4. 浏览器凭据与来源地址绑定，有效期 90 天。更换设备或清除站点数据后重新配对。退出登录只注销当前浏览器。要退回本机访问，把两个地址都改回 `127.0.0.1` 并重启。
+
+### 方案 B · 可选的 Cloudflare Access 邮箱登录
+
+适合已有域名、Tunnel 和独立私有网桥的用户。手机可直接通过 HTTPS 访问，流量经过 Cloudflare。聊天仍保存在自己的服务器。此入口可以聊天、使用已安装组件，安装、收藏和启停请回到已配对的私网浏览器。保留本机或方案 A 作为管理入口。
+
+1. 在 Cloudflare Access 建立覆盖整个聊天域名的自托管应用，选择邮箱验证码，只允许自己的邮箱，检查没有绕过策略。记下应用 AUD 和团队域名中 `.cloudflareaccess.com` 前的短名。先配好 Access，再添加公网路由。服务端会校验签名、签发者、受众、有效期和邮箱。参见 [Cloudflare Access 令牌校验](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)。
+2. 找到服务器本机拥有、运行 `cloudflared` 的容器可以访问的独立私有网桥 IPv4。示例用 `172.20.0.1`。它必须与 `CRISP_BIND` 不同。用 `systemctl --user edit crisp-chat.service` 添加下面的覆盖项。替换 `--access` 后面五个值，保留其余变量。不要将自己的配置提交到 Git。
+
+```ini
+[Service]
+ExecStart=
+ExecStart=%h/.local/share/crisp-chat/venv/bin/python chat/server.py --bind ${CRISP_BIND} --port ${CRISP_PORT} --owner ${CRISP_OWNER} --state %h/.local/share/crisp-chat/state --access 172.20.0.1 chat.example.org my-team REPLACE_AUD owner@example.org
+```
+
+3. 重启后从服务器做未登录检查。把命令中的域名、网桥 IP 和端口改为实际值。必须同时看到 `403` 和正文中的 `Cloudflare Access`。私网地址错误也会返回 403，只有状态码还不足以确认接入成功。
+
+```sh
+systemctl --user restart crisp-chat.service
+curl --noproxy '*' -sS -w '\n%{http_code}\n' -H 'Host: chat.example.org' http://172.20.0.1:8417/
+```
+
+4. 在 Tunnel 新增该域名和 DNS 路由，目标指向上一步已验证的网桥地址 `http://172.20.0.1:8417`，保留原始 Host。用无痕窗口打开 HTTPS 域名，应先要求登录。确认允许的邮箱可正常收发消息。停用时先撤下该域名的路由与 DNS，再移除本次添加的服务覆盖项并重载、重启。
+
+## 使用与数据边界
+
+- 对话使用当前 Hermes 的模型、技能、长期记忆和工具权限。每段聊天有自己的会话，其他渠道的逐条历史不会自动合并。页面等整条回复完成后显示。当前仅支持文本消息，无附件上传和离线聊天。
+- 手机回车换行，点箭头发送。电脑按 Shift + 回车换行。断网后在原输入框点「重试」可复用同一请求编号。切换会话保留草稿和阅读位置，刷新标签页可能丢失未发送内容。
+- 侧栏支持搜索、分类、归档和回收站。右上角的滑杆调节宽度、字号和密度，偏好保存在当前浏览器。通过「··· → 下载整段对话」导出 Markdown。请勿把导出内容放进公开源码。
+- 电脑悬停、手机点顶部铅笔，拖动卡片右边或下边调整尺寸。编辑内容后点「保存」，可用「恢复原版」撤销。改动单独保存到服务器，原回复保留。画板和并排组合按整块调节。
+- Live 点「运行」才启动。可用「放大」「并排」「带入追问」继续探索。支持「保存进度」的作品在保存后可跨设备恢复。仅运行可信内容，不要在组件里输入隐私信息。大作品由维护者核对后放在 `state/live/<id>.html`，每份最多 12 MiB。详见[组件手册](../references/components.md)。
+
+## 遇到问题先看哪一层
+
+| 现象 | 检查 |
+| --- | --- |
+| 找不到技能目录 | 核对 `whoami`、`HERMES_HOME`、`skills/` 和网关的实际配置目录 |
+| 打不开网页 | 查 `systemctl --user status crisp-chat.service`。核对端口、当前监听地址、SSH 转发或 Tailscale 连通性 |
+| 私网地址返回 403 | 用完整的 `http://IPv4:端口/`，不要用 `localhost`、别名、代理或不同端口。单独访问 API 也会被拒绝 |
+| 电脑要求配对、无法生成码 | 核对 `CRISP_OWNER` 与浏览器的实际来源 IP，避免代理。换 IP 后重启服务 |
+| 网页正常，消息报渠道未连接 | 查套接字、网关用户、插件列表和 `.env` 的固定用户标识。插件依赖 Hermes 原生渠道接口，更新 Hermes 后重新验收 |
+| 能对话，回复只显示原文 | 新建会话，检查技能是否可见，核对组件名称和围栏语法。用内置示例区分生成问题和浏览器问题 |
+| 公网登录后仍 403 | 检查域名、Host、团队短名、AUD、邮箱大小写和服务器能否读取 Access 公钥 |
+
+```sh
+journalctl --user -u crisp-chat.service -n 50 --no-pager
+journalctl --user -u hermes-gateway.service -n 50 --no-pager
+```
+
+日志可能包含对话或账号信息，分享前请删去私人内容。
+
+## 升级与回退
+
+源码和运行目录分开。拉取代码后，正在运行的程序不会自动改变。只升级技能可看[技能升级说明](../docs/组件与投递.md#升级与撤销)。
+
+1. 完成正在运行的任务，记录当前版本，停掉 `crisp-chat.service` 和 `hermes-gateway.service`。这也会暂停其他 Hermes 渠道。
+2. 把 `~/.local/share/crisp-chat/state/`、连接配置、服务覆盖项、Hermes 的 `.env` 和 `config.yaml` 备份到仅自己可读的仓库外目录。保存旧的 `app/`、`venv/`、用户服务文件、`plugins/crispdesk/` 和 `skills/crisp-desk/`，将这五项从原位置移出。旧插件和技能放在扫描目录之外。不要移走当前 `state/`。
+3. 从新源码重复第 2、3 步。保留原有授权，核对服务覆盖项，再按第 4 步复测。已配置私网时，请在授权电脑上按当前 `CRISP_BIND` 和 `CRISP_PORT` 测试网页和试聊。失败时停止两项服务，移出新程序，把旧程序放回原路径，虚拟环境也要还原到原路径。若需恢复数据库，先保留失败时的完整 `state/`，恢复旧快照会丢失快照之后的新增记录。
+4. 运行 `systemctl --user daemon-reload` 后重启网关和聊天服务。若只想停用网页，运行 `systemctl --user disable --now crisp-chat.service`。彻底停用渠道时再从已启用列表移除 `crispdesk`，移除对应的 `CRISPDESK_ALLOWED_USERS` 变量并重启网关。无需删除聊天数据。

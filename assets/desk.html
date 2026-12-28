@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Crisp Desk · Hermes</title>
+<style>@@STYLE@@</style>
+<body class="theme-light">
+<div id="app" hidden>
+  <aside>
+    <div class="brand"><span class="logo"></span>Crisp Desk</div>
+    <nav><h2 id="count"></h2><div id="letters"></div></nav>
+    <footer>Hermes · 只读收件箱</footer>
+  </aside>
+  <main>
+    <header>
+      <button class="small" id="back">‹ 收件箱</button>
+      <div class="tabs"><button id="card">阅读</button><button id="source">Markdown</button></div>
+      <div class="tools">
+        <button class="small" id="theme" aria-label="切换深浅色" title="切换深浅色">◐</button>
+        <button class="small export" id="download" title="导出 Markdown 到本机">导出 .md</button>
+      </div>
+    </header>
+    <div id="sheet"><article id="read" class="markdown-rendered"></article></div>
+  </main>
+</div>
+<noscript><article>请在浏览器中打开，以查看 Crisp Sketch 组件。<pre>@@PLAIN@@</pre></article></noscript>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

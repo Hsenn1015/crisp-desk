@@ -1,0 +1,17 @@
+*{box-sizing:border-box}
+body{background:#fff;color:#17181a;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;margin:0}
+main{width:min(360px,calc(100% - 48px));margin:clamp(40px,12vh,128px) auto 36px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650}
+h1{font-size:25px;margin:32px 0 10px;line-height:1.35}
+p{margin:0 0 21px;color:#60636a;overflow-wrap:anywhere}
+button,input{appearance:none;background:#17181a;border:1px solid transparent;color:#fff;font:inherit;font-weight:550;width:100%;border-radius:13px;min-height:49px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+input{background:#f3f4f5;color:#17181a;text-align:center;font-size:22px;letter-spacing:4px;cursor:text;margin-bottom:14px}
+input::placeholder{font-size:15px;letter-spacing:0}
+#qr{display:block;margin:auto;width:min(100%,226px);height:auto}
+section{text-align:center}
+output{font:600 24px/2 ui-monospace,monospace;letter-spacing:4px}
+#expires{font-size:13px;margin:0 0 16px}
+#error{color:#a43f3d;margin-top:12px}
+a{color:inherit;text-decoration:none;border-bottom:1px solid #c8cace}
+[hidden]{display:none!important}

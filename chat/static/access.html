@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Crisp Desk · 设备连接</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/access.css">
+  <script defer src="/access.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand"><img width="33" height="33" src="/icon.png" alt="">Crisp Desk</div>
+  <h1 id="title">正在连接…</h1>
+  <p id="hint"></p>
+  <button id="join" hidden>在这台电脑上打开聊天</button>
+  <form hidden>
+    <input type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="8 位配对码" aria-label="配对码" required autocomplete="one-time-code">
+    <button>连接这台设备</button>
+  </form>
+  <section hidden>
+    <img id="qr" width="226" height="226" alt="一次性设备配对二维码">
+    <output></output>
+    <p id="expires"></p>
+    <button id="refresh">刷新配对码</button>
+  </section>
+  <p id="error" role="alert"></p>
+  <a id="back" href="/" hidden>返回聊天</a>
+</main>
+</body>
+</html>
