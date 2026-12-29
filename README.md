@@ -8,11 +8,22 @@
 
 图中使用虚构数据。[查看这份月报的 Markdown](examples/阅读月报.md) 可以直接看到组件和并排布局的写法。
 
+## 在 T3 Code 里一句话安装
+
+把下面这句话发给你在 T3 Code 里常用的 Agent。装好后，普通问答、代码和交互卡片都能在对话里整篇排版，宽度跟随 T3 设置。只需 Python 3 和 T3 的 HTML 工具，无需部署 Hermes。
+
+```text
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/docs/t3.md 给我当前在 T3 Code 里用的 Agent 安装 Crisp T3，保留已有配置，启用整篇回复自动渲染，并用示例验证。
+```
+
+[安装步骤、效果验证与卸载](docs/t3.md) · [查看示例行程](examples/周末试用.md)
+
 ## 选一种用法开始
 
 | 想做什么 | 需要准备 | 去哪里操作 |
 | --- | --- | --- |
 | 先看全部组件 | 浏览器 | 在[下载页](https://github.com/Hsenn1015/crisp-desk/releases/latest)下载 `Crisp-Desk-Gallery.html`，保存后用浏览器打开，试试「手机宽度」和「源码」 |
+| 让 T3 Code 自动排版回复 | Python 3 和支持 HTML 工具的 T3 会话 | [把安装提示发给当前 Agent](docs/t3.md) |
 | 用手机和电脑与 Hermes 聊天 | 运行 Hermes 的 Linux 主机、Python 3.11+、用户级 systemd | 用完整源码，按[安装和配对指南](chat/README.md)启动网关渠道与网页服务 |
 | 在原来的 Hermes 会话收报告 | 已能对话的 Hermes、Python 3 | 在网关主机下载 `Crisp-Desk.pyz`，按[技能安装步骤](docs/组件与投递.md#给-hermes-安装技能)执行 |
 | 让其他 Agent 生成同样的卡片报告 | Python 3、UTF-8 Markdown | 把正文交给[投递脚本](docs/组件与投递.md#从命令行或其他-agent-投递) |
