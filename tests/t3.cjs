@@ -39,13 +39,20 @@ function render(input) {
       '另一组','## 构成','~~~sketch-waffle','subtitle: 调查样本','unit: %','甲: 70 blue','乙: 30 mint','~~~',
       '## 指定宽度','~~~sketch-bar','@style: w=260','甲: 10','乙: 30','~~~'].join('\n')
     const charts=render(comparison)
+    const review=render(['# 评审','> **来源**　==模拟数据==　　**环境**　预发','## 一、结论','~~~sketch-grid','cols: 4',
+      '- 389 ms | 延迟 | coral | 超标','- 1.20% | 错误率 | amber | 超标',
+      '- 1800 QPS | 峰值 | mint | 通过','- 1950 QPS | 首次超标 | blue | 延迟超标','~~~',
+      '## 二、依据','~~~sketch-grouped-bar','series: 甲, 乙','A: 10, 20','B: 18, 32','~~~',
+      '## 三、计划','~~~sketch-text','- [ ] 复测','~~~'].join('\n'))
     const plain = render('普通回复也能调整字号。')
-    const prose = render(['# Title','## 一段带有 **重点** 的长标题，在窄屏换行后仍要对齐正文',
+    const prose = render(['# Title','***','## 一段带有 **重点** 的长标题，在窄屏换行后仍要对齐正文',
       '### Three','#### Four','##### Five','###### Six','==重点== [链接](https://example.org) `==代码==`',
       'a == b && c == d，a===b===c',
       '> 第一行','> 第二行','- [x] 完成','---','| A | B |','| - | - |','| 1 | 2 |','| 3 | 4 |',
       '~~~txt','==原文==','~~~','~~~sketch-table','甲 | 乙','1 | 2','~~~',
-      '~~~sketch-text','@style: w=260','指定宽度','~~~'].join('\n'))
+      '~~~sketch-text','@style: w=260','指定宽度','---','下一段','~~~',
+      '~~~sketch-grid','cols: 2','- 1800 QPS | 最高通过档 | mint | 模拟数据',
+      '- 389 ms / 1.20% | 验收结果 | coral | 两项超标','~~~'].join('\n'))
     const kinds = new Set([...guide.matchAll(/^```(sketch-[\w-]+)$/gm)].map(m=>m[1]))
     const errors = []
     for (const width of [320,390,728,1453]) {
@@ -68,7 +75,31 @@ function render(input) {
         return f
       }
       const press = async locator=>width<600?locator.tap():locator.click()
+      const long=await load(review)
+      const jump=long.getByRole('navigation',{name:'报告章节'})
+      assert.equal(await long.locator('.cs-meta > span').count(),2)
+      const type=await long.locator('#read').evaluate(root=>{
+        const size=s=>parseFloat(getComputedStyle(root.querySelector(s)).fontSize)
+        return [size('h1'),size('h2'),size('.cs-metrics .sketch-card-title > span'),size('.cs-unit')]
+      })
+      assert.ok(type[0]>type[1] && type[1]>19 && type[2]>type[3] && type[3]>14)
+      if (width===1453) assert.deepEqual(type.slice(0,3).map(Math.round),[27,21,28])
+      assert.equal(await long.locator('.cs-metrics .sketch-card-title > span').first().textContent(),'389 ms')
+      assert.equal(await jump.locator('button').count(),3)
+      assert.equal(await long.locator('.cs-metrics').evaluate(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length),
+        width===1453?4:width===320?1:2)
+      assert.equal(await long.locator('.cs-data-chart').evaluate(g=>g.offsetWidth),width)
+      await press(jump.getByText('计划',{exact:true}))
+      assert.equal(await long.locator('h2:focus').textContent(),'三、计划')
+      await press(long.getByRole('checkbox'))
+      await press(long.getByRole('button',{name:'样式',exact:true}))
+      await press(long.getByRole('button',{name:'报告排版'}))
+      assert.ok(await jump.isHidden())
+      await press(long.getByRole('button',{name:'恢复默认'}))
+      assert.ok(await jump.isVisible())
+      assert.ok(await long.getByRole('checkbox').isChecked())
       const simple=await load(plain)
+      assert.equal(await simple.locator('.cs-jump').count(),0)
       const styleButton=simple.getByRole('button',{name:'样式',exact:true})
       await press(styleButton)
       assert.equal(await simple.getByRole('slider').count(),2)
@@ -86,6 +117,7 @@ function render(input) {
       await text.getByRole('slider',{name:'卡片字号'}).fill('19')
       await text.getByRole('slider',{name:'行距'}).fill('2')
       assert.deepEqual(await sizes(),['22px','19px','44px'])
+      assert.equal(await text.locator('#read > hr').first().evaluate(e=>e.offsetWidth),width)
       assert.equal(await text.locator('html').evaluate(e=>e.scrollWidth),width)
       await press(text.getByRole('button',{name:'恢复默认'}))
       assert.deepEqual(await sizes(),['17px','16px','28.9px'])
@@ -103,6 +135,16 @@ function render(input) {
             zebra:style('tbody tr:first-child td').backgroundColor!==style('tbody tr:last-child td').backgroundColor}
         })
         const dark=colorScheme==='dark'
+        const dividers=await text.locator('#read hr').evaluateAll(nodes=>nodes.map(el=>{
+          const box=el.getBoundingClientRect(), parent=el.parentElement.getBoundingClientRect()
+          return [box.left-parent.left,box.right-parent.right,box.height,getComputedStyle(el).borderTopColor]
+        }))
+        assert.deepEqual(dividers,Array(3).fill([0,0,1,dark?'rgb(58, 70, 89)':'rgb(203, 213, 225)']))
+        const gap=await text.locator('#read > hr + h2').evaluate(h=>
+          h.getBoundingClientRect().top-h.previousElementSibling.getBoundingClientRect().bottom)
+        assert.ok(gap>=12 && gap<=20)
+        const cards=await text.locator('.sketch-card').evaluateAll(nodes=>nodes.map(n=>n.offsetLeft))
+        assert.equal(cards[0]===cards[1],width<=390)
         assert.deepEqual(styles,{badge:'"H2"',background:dark?'rgb(127, 166, 212)':'rgb(82, 126, 174)',
           ink:dark?'rgb(226, 232, 240)':'rgb(38, 52, 71)',missing:[],zebra:true})
       }
@@ -217,6 +259,7 @@ function render(input) {
       assert.equal(await report.locator('[data-kind="sketch-heatmap"]').count(),1)
       const all = await load(gallery)
       assert.equal(await all.locator('.mermaid svg').count(),2)
+      assert.ok(await all.locator('.cs-jump details:not([open])').isVisible())
       for (const kind of kinds) assert.ok(await all.locator('[data-kind="'+kind+'"]').count(),kind)
       assert.equal(kinds.size + 2,57)
       assert.equal(await all.locator('#read .cs-data-chart').count(),16)
@@ -259,7 +302,7 @@ function render(input) {
     assert.equal(await standalone.locator('pre,.cs-chart-error').count(),0)
     await standalone.close()
     assert.deepEqual(errors,[])
-    assert.equal(fs.readdirSync(tmp).length,10)
+    assert.equal(fs.readdirSync(tmp).length,11)
     console.log('Crisp T3: 320/390/728/1453, responsive cards, edits, sandbox copy, dark mode and Markdown round trip passed.')
   } finally {
     await browser.close()

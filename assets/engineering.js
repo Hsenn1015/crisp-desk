@@ -116,10 +116,14 @@ function renderEngineeringChart(name,source,box) {
   const legend=wrap.createDiv({cls:'cs-data-key'})
   if (name==='sketch-boxplot') legend.createSpan({text:'圆点为原始样本，箱体为 Q1 至 Q3，竖线为中位数，两端为最小值和最大值。'})
   const footer=wrap.createDiv({cls:'cs-data-foot'})
-  const readout=footer.createEl('output',{text:'轻触图形或按 Tab 查看数值'})
+  const readout=footer.createEl('output')
+  const hint=new ResizeObserver(()=>{
+    readout.textContent=scroll.scrollWidth>scroll.clientWidth+1?'左右滑动看全图，轻触查数值':'轻触图形或按 Tab 查看数值'
+  })
+  hint.observe(scroll)
   function point(info,select) {
     const g=svgEl('g',{tabindex:0,role:'img','aria-label':info},svg)
-    g.onfocus=g.onpointerenter=g.onclick=()=>{readout.textContent=info;select?.()}
+    g.onfocus=g.onpointerenter=g.onclick=()=>{hint.disconnect();readout.textContent=info;select?.()}
     return g
   }
   const fmt=v=>Math.abs(v)>=1e6 || (v!==0 && Math.abs(v)<.001)?v.toExponential(2):String(+v.toFixed(3))

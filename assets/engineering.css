@@ -4,7 +4,29 @@
   .cs-engineering svg text:is([font-size="13"],[font-size="14"]){font-size:15.5px}
 }
 @container (max-width:639px){.cs-engineering svg{min-width:calc(.9 * var(--cs-plot-width))}}
+.widget .cs-engineering .sketch-inkplot-sub{font-size:max(.85em,13px)}
 .cs-engineering .cs-data-key:empty{display:none}
 .cs-engineering .cs-data-scroll{scrollbar-width:thin}
 .cs-engineering g[tabindex]:is(:hover,:focus){opacity:1}
 @media print{.cs-engineering svg{min-width:0!important}}
+
+/* Preserve chart label size as the 900-unit plots scale to the report column. */
+@container (max-width:639px) {
+  .cs-report [data-kind="sketch-grouped-bar"] svg text:is([font-size="13"],[font-size="14"]){font-size:16.75px}
+  .cs-report :is([data-kind="sketch-loadcurve"],[data-kind="sketch-boxplot"]) .cs-engineering svg text:is([font-size="13"],[font-size="14"]){font-size:14.5px}
+}
+@container (min-width:640px) and (max-width:950px) {
+  .cs-report :is([data-kind="sketch-loadcurve"],[data-kind="sketch-boxplot"]) .cs-engineering svg text:is([font-size="13"],[font-size="14"],[font-size="15"]){
+    font-size:clamp(13px,31.75px - 2cqi,18px)
+  }
+}
+@container (min-width:640px) and (max-width:825px) {
+  .cs-report [data-kind="sketch-loadcurve"] svg {
+    & > text[font-weight="500"]{transform:translateY(-2px)}
+    & > text:last-of-type, & > g[tabindex] > text{transform:translateY(3px)}
+  }
+  .cs-report [data-kind="sketch-boxplot"] .cs-engineering g[tabindex] {
+    & > text[text-anchor="start"][font-weight="650"]{transform:translateY(-3px)}
+    & > text[text-anchor="start"][font-weight="500"]{transform:translateY(2px)}
+  }
+}

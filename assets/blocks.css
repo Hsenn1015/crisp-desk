@@ -12,7 +12,8 @@
 .sketch-card.is-cel{background:var(--cs-card-bg);border:1.5px solid var(--cs-ink);box-shadow:3px 3px var(--cs-shadow)}
 .sketch-card-title,.sketch-progress,.sketch-flow,.sketch-flow>span{display:flex;gap:8px;align-items:center}
 .sketch-card-title{justify-content:space-between;flex-wrap:wrap;row-gap:3px;color:var(--h1-color);font-weight:660;font-size:.98em}
-.sketch-card .sketch-badge{color:var(--block-ink);background:var(--block-tint)}
+.sketch-card-title>span:first-child{font-size:1.1em;line-height:1.35;text-wrap:balance}
+.sketch-card .sketch-badge{color:color-mix(in srgb,var(--block-ink) 70%,var(--text-normal));background:var(--block-tint)}
 .sketch-card:is(.is-default,.is-blue) .sketch-badge{background:var(--cs-accent-head)}
 .sketch-progress{margin-top:auto;font-size:.86em;color:var(--ui)}
 .sketch-progress progress{width:0;flex:1;height:8px;border:none;appearance:none;background:var(--edge);border-radius:999px}
@@ -80,6 +81,8 @@
   .cs-table-card table:not(:has(tr>:nth-child(5))) :is(th,td){min-width:4.5em}
   .sketch-node{padding:3px 8px}
 }
+/* Let labels and values share the full row as the reader enlarges the card font. */
+@container (max-width:25em){.sketch-grid:has(.sketch-badge){grid-template-columns:1fr}}
 @container (max-width:260px){.sketch-grid{grid-template-columns:1fr}}
 .narrow .widget :is(.callout,.sketch-details):has(summary){padding-block:1px}
 .narrow .widget :is(.callout,.sketch-details) summary{min-height:36px}

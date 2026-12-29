@@ -113,6 +113,8 @@ svg.wing { width:36px; height:36px; flex:none }
 #read .rich .bubble:has(>.widget:only-child) { background:none; border:0; padding:0 }
 #desk #read .bubble :is(p,ul,ol) { font-size:inherit; margin-bottom:.65em; line-height:var(--chat-line) }
 #read .bubble h1 { margin:8px 0; font-size:1.38em }
+#read .bubble.cs-report > .widget {font-size:calc(1em - 1px);line-height:var(--chat-line)}
+#read .bubble.cs-report > .widget:is([data-kind="sketch-grid"],[data-kind="sketch-table"],[data-kind="sketch-callout"],[data-kind="sketch-text"],[data-kind="sketch-timeline"],[data-kind="sketch-details"]) {--cs-host-width:100%}
 #read .bubble>:first-child { margin-top:0 }
 #desk #read .bubble>:last-child { margin-bottom:0 }
 #read .bubble pre { margin:10px 0; padding:11px; line-height:1.55; max-width:100%; white-space:pre-wrap }
@@ -196,9 +198,9 @@ svg.wing { width:36px; height:36px; flex:none }
 
 #desk[data-reply=paper] #read .assistant .bubble { border:none; padding:0; background:none }
 #desk[data-reply=soft] #read .assistant .bubble { border:none; background:var(--wash) }
-#desk #read .bubble h2 { font-size:1.15em }
-#desk #read .bubble h3 { font-size:1.06em }
-#desk #read .bubble :is(h1,h2,h3) { line-height:1.46 }
+#desk #read .bubble:not(.cs-report) h2 { font-size:1.15em }
+#desk #read .bubble:not(.cs-report) h3 { font-size:1.06em }
+#desk #read .bubble:not(.cs-report) :is(h1,h2,h3) { line-height:1.46 }
 #desk #read .bubble :is(ul,ol) { padding-inline-start:1.5em }
 #desk #read .bubble :is(ul,ol) :is(ul,ol) { margin-block:0 }
 #desk #read .bubble pre { font-size:.91em }

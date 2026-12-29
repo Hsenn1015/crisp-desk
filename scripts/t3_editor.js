@@ -56,8 +56,21 @@ function t3Editor(markdown, read, host) {
     if (blocks.length) slider('card','卡片字号',14,24,1,'px')
     slider('leading','行距',1.4,2.2,.1,'')
     const actions=panel.createDiv({cls:'t3-row'})
+    let report
+    function setReport(on) {
+      read.classList.toggle('cs-report',on)
+      report.setAttribute('aria-pressed',String(on))
+    }
+    if (read.classList.contains('cs-report')) {
+      report=btn(actions,'报告排版',()=>setReport(!read.classList.contains('cs-report')))
+      setReport(true)
+    }
     btn(actions,'大字',()=>{apply({text:20,card:19,leading:1.8});saveStyle()})
-    btn(actions,'恢复默认',()=>{apply(defaults);saveStyle()})
+    btn(actions,'恢复默认',()=>{
+      if (report) setReport(true)
+      apply(defaults)
+      saveStyle()
+    })
     let stored
     if (!framed) try { stored=JSON.parse(localStorage.getItem(key)) } catch {}
     apply(stored)

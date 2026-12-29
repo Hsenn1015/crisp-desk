@@ -174,6 +174,7 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
 
   groupDayTimelines(container)
   if (container.id==='read') groupChartPairs(container)
+  if (container.matches('article.markdown-rendered')) reportSections(container)
   return output ? output.filter(s=>s!==null).join('\n') : markdown
 
   // Same column and stacking delimiters as Obsidian's sketch-row. Do not
@@ -276,6 +277,50 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
       renderPortableCard(name,source,box) || renderPlot(name,source,box)
     return true
   }
+}
+
+// Add navigation to structured reports without wrapping editable blocks or changing Markdown.
+function reportSections(root) {
+  root.classList.remove('cs-report')
+  const titles=root.querySelectorAll(':scope > h1')
+  const sections=root.querySelectorAll(':scope > h2, :scope > .chart-pair > h2')
+  if (titles.length!==1 || titles[0]!==root.firstElementChild || sections.length<3 ||
+      !root.querySelector('.cs-data-chart, .cs-table-card, .cs-metrics')) return
+  root.classList.add('cs-report')
+  const intro=titles[0].nextElementSibling
+  // Keep short label/value pairs together. Leave prose and ordinary quotes alone.
+  if (intro?.matches('blockquote')) {
+    intro.normalize()
+    const labels=intro.querySelectorAll(':scope > strong')
+    if (labels.length>1 && intro.firstChild===labels[0] &&
+        [...labels].every(el=>el.textContent.length<=6 && /^[\s：:]/.test(el.nextSibling?.textContent)) &&
+        [...intro.querySelectorAll('br')].every(br=>br.nextSibling?.matches?.('strong'))) {
+      intro.classList.add('cs-meta')
+      for (const label of labels) {
+        const field=document.createElement('span')
+        label.before(field)
+        field.append(label)
+        while (field.nextSibling && !field.nextSibling.matches?.('br,strong')) field.append(field.nextSibling)
+      }
+    }
+  }
+  const nav=root.createDiv({cls:'cs-jump',attr:{role:'navigation','aria-label':'报告章节'}})
+  const menu=sections.length>8 ? nav.createEl('details') : nav
+  if (menu===nav) nav.createSpan({text:'快速跳转'})
+  else menu.createEl('summary',{text:'快速跳转 · '+sections.length+' 个章节'})
+  for (const section of sections) {
+    const title=section.textContent.trim()
+    const label=title.replace(/^(?:[一二三四五六七八九十]+、|\d+[、.]\s+)\s*/,'') || title
+    const button=menu.createEl('button',{text:label,attr:{type:'button',title}})
+    button.onclick=()=>{
+      if (menu!==nav) menu.open=false
+      section.tabIndex=-1
+      section.focus({preventScroll:true})
+      section.scrollIntoView({block:'start'})
+    }
+  }
+  const anchor=intro?.matches('blockquote') ? intro : titles[0]
+  anchor.after(nav)
 }
 
 // Move the existing nodes so both charts keep their own edits and source lines.

@@ -587,13 +587,14 @@ pre{padding:20px;border:1px solid var(--edge);border-radius:10px;background:var(
     background:linear-gradient(90deg,var(--interactive-accent) 72%,var(--cs-coral) 72%)
   }
   /* Keep inline emphasis and links in one text flow when a heading wraps. */
-  & > :is(h2,h3,h4,h5,h6) {position:relative;line-height:1.42}
-  & > :is(h2,h3,h4,h5,h6)::before {
-    content:"";position:absolute;left:0;top:50%;translate:0 -50%
+  & > :is(h2,h3,h4,h5,h6) {position:relative;line-height:1.42;text-wrap:balance}
+  & > :is(h3,h4,h5,h6)::before {
+    content:"";position:absolute;left:0;top:.5lh;translate:0 -50%
   }
   & > h2 {color:var(--h2-color);font-size:1.18em;font-weight:660;line-height:1.38;margin:1.3em 0 .5em;padding-left:33px}
   & > h2::before {
-    content:"H2";font:700 10px/1.3 var(--font-monospace-theme);letter-spacing:.03em;
+    content:"H2";display:inline-block;box-sizing:border-box;width:25px;margin-inline:-33px 8px;vertical-align:.31em;
+    text-align:center;font:700 10px/1.3 var(--font-monospace-theme);letter-spacing:.03em;
     color:white;background:var(--interactive-accent);padding:1px 5px;border:1.2px solid var(--cs-ink);
     border-radius:4px;box-shadow:1.5px 1.5px 0 var(--cs-shadow)
   }
@@ -628,7 +629,8 @@ pre{padding:20px;border:1px solid var(--edge);border-radius:10px;background:var(
   & > :is(ul,ol) {padding-inline-start:1.55em;margin-top:0}
   & > :is(ul,ol) > li+li {margin-top:.22em}
   & > ul > li::marker {color:var(--text-muted)}
-  & > hr {border:0;width:min(148px,100%);height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 5 Q7 1 14 5 T28 5' fill='none' stroke='%23527eae' stroke-opacity='0.68' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center repeat-x;margin:1.4em auto}
+  & > hr {width:100%;height:0;border:0;border-top:1px solid var(--cs-line-mid);margin:1em 0}
+  & > hr + :is(h1,h2,h3,h4,h5,h6,.chart-pair) {margin-top:0}
   & > .table-wrap {border-radius:8px}
   & > .table-wrap th {font-weight:650;padding:8px 14px;border:none}
   & > .table-wrap td {padding:7px 14px;border:none;background:var(--background-primary)}
@@ -672,7 +674,6 @@ th{background:var(--cs-accent-tint);color:var(--h1-color)}
 .desk-column{min-width:0}
 /* The same source order reads down on phones and across on wide report pages. */
 .chart-pair {margin-top:1.3em;--cs-host-width:100%}
-.chart-pair > :is(h2,h3,h4) {text-wrap:balance}
 .chart-pair .dc-line:not(:has(.dc-point:nth-of-type(6))) .dc-point span:first-child {opacity:1}
 @container (min-width:880px) {
   #read .chart-pair:not(:has(>.cs-st-has-w:not(.t3-resizing))) {
@@ -762,3 +763,88 @@ th{background:var(--cs-accent-tint);color:var(--h1-color)}
 .widget.cs-st-border>:is(.sketch-ticket,.sketch-flip) { border:0!important }
 @container (max-width:850px){.desk-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:610px){.desk-columns{grid-template-columns:minmax(0,1fr);gap:9px}}
+
+/* Structured reports keep the host width and the reader's type scale. */
+.cs-jump {display:none}
+:is(#read,article).cs-report.markdown-rendered {
+  & > h1 {
+    font-size:clamp(1.35em,1.18em + .7cqi,1.6em);font-weight:720;line-height:1.35;
+    letter-spacing:-.016em;text-wrap:balance;word-break:keep-all
+  }
+  & > h3, & > .chart-pair > h3 {font-size:1.08em;font-weight:660;line-height:1.45}
+  & > .cs-meta > span {display:inline-block;vertical-align:top;max-width:100%;text-wrap:pretty}
+  & .callout-title {font-size:1.06em;line-height:1.45}
+  & .callout-content {text-wrap:pretty}
+  & > [data-kind="sketch-text"] > ul:has(> .desk-task):not(:has(> :not(.desk-task))) {padding:0}
+  & > [data-kind="sketch-text"] .desk-task label {
+    padding:.65em 1em;margin-bottom:.38em;background:var(--soft);border:1px solid var(--edge);border-radius:9px
+  }
+  & > [data-kind="sketch-text"] .desk-task label:has(:checked) {background:var(--cs-mint-tint)}
+  & > h1 + blockquote {
+    margin: .65em 0; padding:.65em 1em; border:1px solid var(--edge); border-radius:9px;
+    font-size:.88em; background:var(--soft); line-height:1.75
+  }
+  & > h1 + blockquote strong {color:var(--h1-color)}
+  & > h1 + blockquote mark {font-weight:600;padding:2px 7px;border:0;border-radius:5px;color:var(--h3-color);background:var(--cs-mint-tint)}
+  & > .cs-jump {
+    display:flex; gap:.35em .55em; flex-wrap:wrap; align-items:center;
+    background:var(--background-secondary); padding:.58em 1em; border-radius:10px;
+    font-size:.87em; font-weight:550; color:var(--ui)
+  }
+  & > .cs-jump details {margin:0;min-width:0;color:inherit;font:inherit}
+  & > .cs-jump summary {cursor:pointer}
+  & > .cs-jump details button {margin:.4em .45em 0 0;max-width:100%}
+  & > .cs-jump button {
+    min-width:0; padding:.24em .65em; border-radius:6px; font:inherit; line-height:1.45;
+    background:var(--cs-accent-tint); color:color-mix(in srgb,var(--interactive-accent) 80%,var(--h2-color));
+    text-align:left; white-space:normal; overflow-wrap:anywhere
+  }
+  & > .cs-jump button:is(:hover,:focus-visible) {background:var(--interactive-accent);color:var(--paper)}
+  & > h2, & > .chart-pair > h2 {
+    font-size:clamp(1.17em,1.1em + .25cqi,1.25em);font-weight:690;line-height:1.42;margin-bottom:.54em;
+    border-bottom:1px dashed var(--edge);padding-bottom:.37em;scroll-margin-top:1em
+  }
+  & > hr {margin:1.25em 0}
+  & .cs-metrics .sketch-card {
+    gap:.32em; padding:.82em 1em; border-color:color-mix(in srgb,var(--block-ink) 50%,var(--edge));
+    border-radius:10px
+  }
+  & .cs-metrics .sketch-card::before {content:"";width:2.1em;height:4px;background:var(--block-ink);border-radius:4px}
+  & .cs-metrics .sketch-card-title {font-size:1em;flex-direction:column-reverse;align-items:start;gap:.28em;line-height:1.45}
+  & .cs-metrics .sketch-card-title > span:first-child {
+    font:720 clamp(1.38em,1.18em + .92cqi,1.76em)/1.2 var(--font-text-theme);
+    letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+    color:color-mix(in srgb,var(--block-ink) 84%,var(--h1-color)); max-width:100%
+  }
+  & .cs-metrics .cs-unit {font-size:.7em;letter-spacing:0;font-weight:620}
+  & .cs-metrics .sketch-badge {font-size:.9em;line-height:1.4;font-weight:620;padding:0;background:transparent;white-space:normal;max-width:100%}
+  & .cs-metrics .sketch-card-title + div {font-size:.93em;color:var(--ui);line-height:1.5;text-wrap:pretty}
+  & .cs-data-chart .sketch-inkplot-title {font-size:1em}
+  & .cs-data-chart .sketch-inkplot-sub, & .cs-data-key, & .cs-data-foot, & .sketch-step-time {font-size:max(14px,.9em)}
+  & > .widget:has(> .cs-data-chart) {--cs-host-width:100%}
+  & .cs-data-chart {padding:0;gap:0;border-radius:9px;overflow:hidden}
+  & .cs-data-chart .sketch-inkplot-head, & .cs-table-card-title {
+    background:var(--soft);border-bottom:1px solid var(--edge);padding:.65em 1em;line-height:1.45
+  }
+  & .cs-data-scroll {margin:auto .9em;padding-block:.85em}
+  & .cs-data-chart:not(.cs-engineering) svg {max-width:46em}
+  & .cs-data-key:not(:empty) {padding:0 1em .7em}
+  & .cs-data-foot {padding:.55em 1em;background:var(--soft)}
+}
+@container (max-width:53em) {
+  .cs-report .sketch-grid.cs-metrics {grid-template-columns:repeat(min(2,var(--cols)),minmax(0,1fr));gap:.65em}
+  .cs-report .cs-metrics .sketch-card:last-child:nth-child(odd) {grid-column:1/-1}
+}
+@container (max-width:27em) {
+  :is(#read,article).cs-report.markdown-rendered > .cs-jump {gap:.32em;padding:.6em}
+  :is(#read,article).cs-report > .cs-jump > span {display:none}
+  :is(#read,article).cs-report.markdown-rendered > .cs-jump button {padding:.36em .52em}
+  :is(#read,article).cs-report.markdown-rendered .cs-metrics .sketch-card {padding:.68em}
+  :is(#read,article).cs-report.markdown-rendered .cs-meta > span {display:block;padding-inline-start:5em;text-indent:-5em}
+  :is(#read,article).cs-report .cs-meta br {display:none}
+  :is(#read,article).cs-report .cs-meta strong {display:inline-block;min-width:4em;text-indent:0}
+}
+@container (max-width:22em) {
+  .cs-report .sketch-grid.cs-metrics {grid-template-columns:1fr}
+}
+@media print {:is(#read,article).cs-report.markdown-rendered > .cs-jump {display:none}}

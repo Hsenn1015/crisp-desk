@@ -22,6 +22,12 @@ ORIGINALS = {
     "d9b848b4c450c131b2934fbf3d7fcc6ea750c643a19dc794b3bd40e74ead7a30",  # 57 components ACP
     "5fa77481ee817b37abac1e5ef44aa7995869fa215f254a8ea91bb2e491ae8406",  # 57 component checks
     "02af12b9200a0a57fa167d2798003d3ad5bcb5f3cc9023c5590f04162d142f72",  # 57 component checks ACP
+    "ffde97c83dda7a7cd638145edf5d6d1346b39d21440c217fe1b65fe1e57ba4a0",  # responsive report
+    "7ad1a203c744a662c2e215c31339e799982741e2971e737f3e99e26c36520045",  # responsive report ACP
+    "374819a8b119d5bce333dfa31a87cb0da909d1423502cb242cbbc16a20796768",  # report typography
+    "4fb8fa104c431ed1a3e914b183b5a401555dacce72f92afbc2c44a0707ed61c2",  # report typography ACP
+    "8ad9e60806f024a8123cd9753377fcebf7dc408312e75d4f48f7ca82f69c07ee",  # responsive type scale
+    "63f0d6b3a4dd3f35218cf1b6ed652eb01c4a91647fbd0568738a3f35702fa860",  # responsive type scale ACP
 }
 
 

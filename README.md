@@ -13,18 +13,18 @@
 把下面这句话发给能操作你电脑或服务器的 Agent。T3 Code 可以在对话里直接显示回复和卡片，Hermes 还可以生成独立的 HTML 报告。打开新生成的卡片，拖动边缘调大小，点铅笔改内容，关闭前复制或导出 Markdown。
 
 ```text
-请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 给我正在使用的入口安装 Crisp，已有安装先备份再升级。让 T3 默认渲染整篇回复，让 Hermes 默认用 Crisp 写调研报告。用离线示例检查图表、字号、布局、编辑和导出。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 给我正在使用的入口安装 Crisp，已有安装先备份再升级。让 T3 默认渲染整篇回复，让 Hermes 默认用 Crisp 写调研报告。用离线示例检查报告排版、图表、编辑和导出。
 ```
 
 **只更新已有安装**，复制这一句即可。
 
 ```text
-请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 只升级已安装的 Crisp 入口。保留配置、链接和自定义内容，共享目录只更新一次。离线验证压测曲线和箱线图，告诉我各入口的结果和备份位置。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 只升级已安装的 Crisp 入口。保留配置、链接和自定义内容，共享目录只更新一次。离线验证新版报告字号、章节跳转、压测曲线和箱线图，告诉我源码版本、各入口的验证结果和备份位置。
 ```
 
 [安装与离线升级](INSTALL.md) · [各入口升级命令](INSTALL.md#升级已有安装) · [T3 设置](docs/t3.md) · [按场景选组件](references/components.md#按场景选组件) · [示例行程](examples/周末试用.md)
 
-**本次更新**保留 57 种组件，增加交付前自查。压测曲线支持单条 QPS 参考线，原始样本箱线图支持中英文冒号。遇到无法识别的组件格式，展开提示即可查看原文和行号。[验证新版与自动选图](INSTALL.md#验证新版与自动选图)
+**新版长报告默认突出标题和关键数字**。在 T3 和 Hermes 独立报告中，默认正文仍为 17 像素，标题、指标和图注随版面调整。顶部可跳转到各章节，分隔线随正文等宽，独立数据图在报告中占满一行。窄屏工程图超出可用宽度时会提示左右滑动。[查看报告排版与开关](docs/t3.md#调整阅读样式) · [验证新版与自动选图](INSTALL.md#验证新版与自动选图)
 
 新回复右上角的「样式」可以调整正文、卡片字号和行距。调研报告中，[连续两组小标题和短图](references/components.md#两张图怎么放)在正文宽度达到 880 像素时自动并排，窄屏按原顺序阅读。
 

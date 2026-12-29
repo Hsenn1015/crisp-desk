@@ -15,7 +15,7 @@ function renderBlock(name, source, box) {
 
   if (name === 'sketch-grid') {
     panel.className = 'sketch-grid'
-    let cols
+    let cols, measures=0
     for (const line of lines) {
       const [key, value] = splitKeyValue(line) || []
       if (!line.includes('|') && /^(cols|列数)$/i.test(key)) {
@@ -37,8 +37,16 @@ function renderBlock(name, source, box) {
       const card = panel.createDiv({cls:'sketch-card is-' + color})
       tint(card, color === 'cel' ? 'coral' : color)
       const head = card.createDiv({cls:'sketch-card-title'})
-      head.createSpan({text:title})
+      const heading=head.createSpan({text:title})
       if (badge) head.createSpan({cls:'sketch-badge',text:badge})
+      if (badge && !progress && title.length<=18 && /^[≈<>≤≥￥$¥+-]?\d/.test(title)) {
+        measures++
+        const parts=title.match(/^([≈<>≤≥￥$¥+-]?[\d,.]+)(\s*(?:[%％‰]|[a-zA-Zµμ]+(?:\/[a-zA-Z]+)?|秒|毫秒|次|元|万|天|小时))$/)
+        if (parts) {
+          heading.textContent=parts[1]
+          heading.createSpan({cls:'cs-unit',text:parts[2]})
+        }
+      }
       card.createDiv({text:body})
       if (progress) {
         const percent = progress.replace(/%$/, '')
@@ -49,6 +57,9 @@ function renderBlock(name, source, box) {
       }
     }
     if (!panel.childElementCount) return false
+    if (measures>=2 && measures>=panel.childElementCount-1 && !panel.querySelector('progress') &&
+        panel.querySelectorAll('.sketch-badge').length===panel.childElementCount)
+      panel.classList.add('cs-metrics')
     panel.style.setProperty('--cols',Math.min(cols || 3,panel.childElementCount))
   } else if (name === 'sketch-table') {
     panel.className = 'cs-table-card'

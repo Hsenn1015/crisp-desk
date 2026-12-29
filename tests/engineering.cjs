@@ -42,6 +42,12 @@ const kinds=Object.keys(invalid)
     assert.equal(await p.locator('.cs-data-chart.cs-engineering svg').count(),5)
     for (const width of [320,390,728,1280]) {
       await p.setViewportSize({width,height:920})
+      const scroll=card('loadcurve').locator('.cs-data-scroll')
+      const overflow=await scroll.evaluate(e=>e.scrollWidth>e.clientWidth+1)
+      const tick=scroll.locator('svg text').filter({hasText:/^0ms$/})
+      assert.ok(await tick.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a)>=12.5)
+      assert.equal(overflow,width<640)
+      await card('loadcurve').locator('output').filter({hasText:overflow?/左右滑动/:/Tab/}).waitFor()
       if (width>=728) assert.ok(await p.locator('.cs-engineering .cs-data-scroll').evaluateAll(nodes=>
         nodes.every(n=>n.scrollWidth<=n.clientWidth+1 && n.clientWidth>=document.querySelector('#read').clientWidth-36)))
       await p.emulateMedia({colorScheme:width===320||width===1280?'dark':'light'})

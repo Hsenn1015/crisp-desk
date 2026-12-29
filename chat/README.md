@@ -201,7 +201,15 @@ journalctl --user -u hermes-gateway.service -n 50 --no-pager
 
 ## 升级与回退
 
-源码和运行目录分开。拉取代码后，正在运行的程序不会自动改变。本次更新涉及网页渲染器、`crispdesk` 渠道的回复指引和 `crisp-desk` 技能。使用网页聊天时按下文同步三处。只用独立报告时看[技能升级说明](../docs/组件与投递.md#升级与撤销)。
+源码和运行目录分开。只用独立报告时看[技能升级说明](../docs/组件与投递.md#升级与撤销)。聊天网页从安装目录的 `app/` 加载阅读器，更新个人技能不会自动更新网页。
+
+**从 `df5e40a` 升级本次报告样式**　如果只改了阅读器、聊天样式和独立报告技能，可按以下步骤更新。先核对源版本、运行目录和本地修改。其他版本或服务代码、插件、依赖也有改动时，按下方完整流程更新。
+
+1. 备份现有的 `app/` 和独立报告技能，按[升级已有安装](../INSTALL.md#升级已有安装)更新技能。保留个人配置、服务覆盖项和聊天记录。
+2. 确认没有生成中的回复。将本次变动的 `assets/` 文件、`scripts/t3_editor.css`、`scripts/t3_editor.js` 和 `chat/static/chat.css` 按相对路径同步到 `app/`。遇到本地定制先比较差异。
+3. 运行 `systemctl --user restart crisp-chat.service` 让内存中的阅读器资源重新加载，再运行 `systemctl --user is-active crisp-chat.service`。刷新网页，打开含数据图表和多个章节的报告，确认标题、快速跳转和图表显示正常。聊天网页字号跟随外观设置，独立 HTML 需重新生成。如更新失败，恢复备份的程序文件并重启聊天服务。
+
+**完整升级**
 
 1. 完成正在运行的任务，记录当前版本，停掉 `crisp-chat.service` 和 `hermes-gateway.service`。这也会暂停其他 Hermes 渠道。
 2. 把 `~/.local/share/crisp-chat/state/`、连接配置、服务覆盖项、Hermes 的 `.env` 和 `config.yaml` 备份到仅自己可读的仓库外目录。保存旧的 `app/`、`venv/`、用户服务文件、`plugins/crispdesk/` 和 `skills/crisp-desk/`，将这五项从原位置移出。旧插件和技能放在扫描目录之外。不要移走当前 `state/`。
