@@ -17,7 +17,7 @@ HOME = Path(os.environ.get("HERMES_HOME") or "~/.hermes").expanduser().resolve()
 MAIL = HOME / "crisp-desk" / "messages"
 DOCS = HOME / "cache" / "documents"
 LIMIT = 512 * 1024
-MODULES = ("travel", "charts", "blocks", "cards", "plots", "canvas", "diagrams")
+MODULES = ("travel", "charts", "blocks", "cards", "plots", "canvas", "diagrams", "data-charts")
 
 
 def reader_assets():

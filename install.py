@@ -14,7 +14,8 @@ PRIOR_FILES = ["SKILL.md", "scripts/publish.py", "assets/theme.css", "assets/wid
          "assets/blocks.css", "assets/blocks.js", "references/travel.md", "references/research.md"]
 READER_FILES = PRIOR_FILES + ["assets/" + name + ext for name in ("cards", "plots", "canvas", "diagrams")
                        for ext in (".css", ".js")] + ["references/components.md"]
-FILES = READER_FILES + ["scripts/t3_editor.css", "scripts/t3_fields.js", "scripts/t3_editor.js"]
+EDITOR_FILES = READER_FILES + ["scripts/t3_editor.css", "scripts/t3_fields.js", "scripts/t3_editor.js"]
+FILES = EDITOR_FILES + ["assets/data-charts.css", "assets/data-charts.js"]
 
 
 def original_skill(target):
@@ -26,7 +27,7 @@ def original_skill(target):
     if any(p.is_symlink() for p in items):
         return False
     names = sorted(p.relative_to(target).as_posix() for p in items if p.is_file())
-    if names not in (sorted(PRIOR_FILES[:7]), sorted(PRIOR_FILES), sorted(READER_FILES), sorted(FILES)):
+    if names not in (sorted(PRIOR_FILES[:7]), sorted(PRIOR_FILES), sorted(READER_FILES), sorted(EDITOR_FILES), sorted(FILES)):
         return False
     for name in names:
         checksum.update(name.encode() + b"\0" + (target/name).read_bytes() + b"\0")
@@ -49,6 +50,7 @@ def original_skill(target):
         "ce8c2045aa8b82fa2bfaa34293a972b5c9d1ce635b693cccca92f1efc66e731d",
         "2d27116872565f3327de93f192b1b39316fd123f6272b1de27c94702f51aa22d",
         "63efba844e256aaeff0b26ecdf56e5a29f39217c376de42c40a0857ea89d7591",
+        "5108d61569cb40a2e335887c1a798dffd76939d814eb7eac4bfc8a32c06ce7ab",
     }
 
 
@@ -104,6 +106,10 @@ def install():
             for name in FILES:
                 (package/name).parent.mkdir(exist_ok=True, parents=True)
                 shutil.copyfile(Path(__file__).parent / name, package/name)
+        if upgrade and all((target/name).is_file() and (target/name).read_bytes() == (package/name).read_bytes()
+                           for name in FILES):
+            print("已是当前版本", target)
+            return
         check_delivery(package)
         if upgrade:
             backup = Path(tempfile.mkdtemp(dir=home, prefix="crisp-desk-backup-")) / target.name

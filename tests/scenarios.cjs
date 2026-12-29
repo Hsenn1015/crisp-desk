@@ -69,6 +69,7 @@ fixtures.push(['bad',bad.map(([k,s])=>fence+'sketch-'+k+'\n'+s+'\n'+fence).join(
     await p.emulateMedia({media:'screen'})
    }
    if(name==='research'){
+    await count('[data-kind="sketch-boxplot"] .cs-data-chart',1)
     await count('.dc-tiles i',70)
     await count('.dc-point',4)
     await p.click('.sketch-details summary')
@@ -78,7 +79,7 @@ fixtures.push(['bad',bad.map(([k,s])=>fence+'sketch-'+k+'\n'+s+'\n'+fence).join(
    assert.equal(await p.textContent('#read pre'),body)
   }
   assert.deepEqual(errors,[])
-  assert.equal(kinds.size,18)
+  assert.equal(kinds.size,19)
   console.log([...kinds].join(', '), 'verified across six widths and invalid inputs.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

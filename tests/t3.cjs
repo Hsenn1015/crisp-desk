@@ -218,7 +218,8 @@ function render(input) {
       const all = await load(gallery)
       assert.equal(await all.locator('.mermaid svg').count(),2)
       for (const kind of kinds) assert.ok(await all.locator('[data-kind="'+kind+'"]').count(),kind)
-      assert.equal(kinds.size + 2,41)
+      assert.equal(kinds.size + 2,53)
+      assert.equal(await all.locator('#read .cs-data-chart').count(),12)
       await p.close()
     }
     // File mode saves a separate UTF-8 Markdown file, including nested checkboxes.

@@ -1,7 +1,7 @@
 const {chromium} = require('playwright-core')
 const assert = require('node:assert/strict'), fs = require('node:fs')
 const example = require('./preview-plugin.json').items.find(x=>x.lang==='sketch-canvas').source
-const modules = ['travel','charts','blocks','cards','canvas']
+const modules = ['travel','charts','blocks','cards','canvas','data-charts']
 const read = ext=>name=>fs.readFileSync(__dirname+'/../assets/'+name+'.'+ext,'utf8')
 const css = ['theme',...modules].map(read('css')).join('\n')
 const js = ['widgets',...modules,'reader'].map(read('js')).join('\n')

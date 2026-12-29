@@ -1,17 +1,54 @@
 """Install only the Crisp T3 skill in a provider's personal skills directory."""
 import argparse
+import hashlib
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 
 from publish import MODULES
 
 
-def install(skills, hermes=False):
+# Complete, unmodified packages from main, including the optional Hermes bridge.
+ORIGINALS = {
+    "59615af05bc739f9004ba861e1f61016a7a61ddf0aee63cd66cce91bc56ad0dd",  # 36eec27
+    "955caca41413c3574b386d0bc83cb2bf6a875e32ff03aaf91c0b3e17d901e5cf",  # 56dc03c
+    "8b9a07946e2a912cf7984eb7e8f3426fc4f247a0b9ae7df2e08884e0bf629f00",  # 56dc03c ACP
+    "56f96e420e9b29acbd65dba3410f094835f02508345dca714388831428225306",  # c05f98c
+    "a274d5ec7f7913e1f8752e99f8b832b31a6a7da0659a48768c6a22072a55eb46",  # c05f98c ACP
+    "ae141939f285ebe0e6f80fc4048e868412b9929521447f652bdbebc0a227a432",  # 53 components
+    "6b00bb7c658692334057a067891d9d6d08f6b2c9cd7998bc114906681bf87131",  # 53 components ACP
+}
+
+
+def fingerprint(folder):
+    digest = hashlib.sha256()
+    for item in sorted(folder.rglob("*"), key=lambda p: p.parts):
+        if item.is_symlink() or not (item.is_file() or item.is_dir()):
+            return None
+        name = item.relative_to(folder).as_posix()
+        digest.update((name + ("/" if item.is_dir() else "")).encode() + b"\0")
+        if item.is_file():
+            digest.update(hashlib.sha256(item.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def install(skills, hermes=False, upgrade=False):
     root = Path(__file__).resolve().parents[1]
-    target = skills.expanduser().resolve() / "crisp-t3"
+    skills = skills.expanduser()
+    if upgrade and skills.is_symlink():
+        raise SystemExit(f"技能目录是链接，未覆盖 {skills}。请核对实际技能目录。")
+    target = skills.resolve() / "crisp-t3"
+    current = None
     if target.exists() or target.is_symlink():
-        raise SystemExit(f"已有同名技能或链接，未覆盖 {target}")
+        if not upgrade:
+            raise SystemExit(f"已有同名技能或链接，未覆盖 {target}。更新原版请加 --upgrade。")
+        if target.is_symlink() or not target.is_dir():
+            raise SystemExit(f"安装位置是链接或非目录，未覆盖 {target}。请核对实际技能目录。")
+        current = fingerprint(target)
+        if current not in ORIGINALS:
+            raise SystemExit(f"发现自定义内容、链接或未知版本，未覆盖 {target}。请先对比并保留本地改动。")
+        hermes = hermes or (target / "scripts/hermes_t3.py").is_file()
 
     files = ["scripts/render_t3.py", "scripts/publish.py", "references/components.md",
              "scripts/t3_editor.css", "scripts/t3_editor.js", "scripts/t3_fields.js",
@@ -28,7 +65,24 @@ def install(skills, hermes=False):
         for name in files:
             (package / name).parent.mkdir(exist_ok=True)
             shutil.copyfile(root / name, package / name)
-        package.rename(target)
+        if current:
+            if current == fingerprint(package):
+                print("已是当前版本，无需备份或更新", file=sys.stderr)
+                print(target)
+                return
+            backup = Path(tempfile.mkdtemp(dir=target.parent.parent, prefix="crisp-t3-backup-")) / target.name
+        try:
+            if current:
+                target.rename(backup)
+            package.rename(target)
+        except OSError:
+            if current:
+                if backup.exists():
+                    backup.rename(target)
+                backup.parent.rmdir()
+            raise
+        if current:
+            print("旧版已备份", backup, file=sys.stderr)
     print(target)
 
 
@@ -36,5 +90,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("skills", type=Path, help="当前 Agent 的个人 skills 目录")
     parser.add_argument("--hermes", action="store_true", help="同时安装 Hermes ACP 转接脚本")
+    parser.add_argument("--upgrade", action="store_true", help="备份并升级未修改的原版，保留已有 Hermes ACP")
     args = parser.parse_args()
-    install(args.skills, args.hermes)
+    install(args.skills, args.hermes, args.upgrade)

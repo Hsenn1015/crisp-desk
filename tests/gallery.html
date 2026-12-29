@@ -100,7 +100,7 @@ dialog button{padding-inline:12px}
   <select id="jump" aria-label="跳转到组件"></select>
   <div class="controls">
     <div class="scope" role="group" aria-label="切换全部组件样式">
-      <button aria-pressed="true">Hermes<small>41</small></button>
+      <button aria-pressed="true">Hermes<small>53</small></button>
       <button aria-pressed="false">Obsidian<small>41</small></button>
       <button aria-pressed="false">同例对照</button>
     </div>
@@ -113,7 +113,7 @@ dialog button{padding-inline:12px}
 </aside>
 <main><div class="page">
   <div class="intro"><h1>组件预览</h1></div>
-  <p class="lead">点「同例对照」，用同一段 Markdown 比较 Crisp Desk 实际渲染与 Obsidian 静态预览。主题 0.10.0 · 插件 4.10.2</p>
+  <p class="lead">Hermes 和 T3 支持全部 53 种组件。12 种新增数据图表由 Crisp 渲染。「同例对照」可比较其余 41 种组件与 Obsidian 静态预览。主题 0.10.0 · 插件 4.10.2</p>
   <div id="sections"></div>
   <p id="empty" hidden>没有匹配的组件，试试其他关键词。</p>
 </div></main>
@@ -126,6 +126,7 @@ const groups=[
   ['Mermaid 图解','mermaid-flowchart mermaid-sequence'],
   ['时间与出行','timeline transit budget packing map gantt'],
   ['数据与比较','bar line waffle heatmap radar quadrant meter vs table'],
+  ['数据图表',gallery.items.filter(item=>!item.html).map(item=>item.lang).join(' ')],
   ['笔记与表达','grid callout flow details text sticky excerpt dogear flip chat stamp badges'],
   ['创意卡片','ticket mindmap board keys cycle vinyl envelope timer polaroid'],
   ['排版与画板','row canvas html']
@@ -191,11 +192,12 @@ function makeItem(section,links,item){
   const stage=card.createDiv({cls:'stage'})
   const raw=card.createEl('pre')
   raw.hidden=true
-  const src=fence+(diagram?'mermaid':id)+'\n'+item.source.trim()+'\n'+fence
+  const src=item.html?fence+(diagram?'mermaid':id)+'\n'+item.source.trim()+'\n'+fence:item.desk
   let disconnect,edition
   function draw(desk){
     if(disconnect)disconnect()
     stage.empty()
+    if(!item.html && !desk)return
     stage.classList.toggle('dual',desk===null)
     raw.textContent=desk?item.desk:src
     if(big)big.hidden=desk
@@ -213,9 +215,11 @@ function makeItem(section,links,item){
     tools.querySelectorAll('.edition button').forEach((b,i)=>b.setAttribute('aria-pressed',(i===0)===desk))
     draw(desk)
   }
-  const tabs=tools.createDiv({cls:'edition',attr:{role:'group','aria-label':item.title+'的展示方式'}})
-  tabs.createEl('button',{text:'Hermes'}).onclick=()=>setEdition(true)
-  tabs.createEl('button',{text:'Obsidian'}).onclick=()=>setEdition(false)
+  if(item.html){
+    const tabs=tools.createDiv({cls:'edition',attr:{role:'group','aria-label':item.title+'的展示方式'}})
+    tabs.createEl('button',{text:'Hermes'}).onclick=()=>setEdition(true)
+    tabs.createEl('button',{text:'Obsidian'}).onclick=()=>setEdition(false)
+  } else tools.createSpan({cls:'origin',text:'Crisp 专属'})
   const big=diagram?tools.createEl('button',{text:'放大'}):null
   if(big)big.onclick=()=>zoom(item)
   const show=tools.createEl('button',{text:'源码',attr:{'aria-pressed':false}})
@@ -246,10 +250,10 @@ function applyFilter(reset=false){
     let count=0
     for(const {item,card,link,setEdition} of g.items){
       const matches=(item.title+' '+item.lang+' '+g.title).toLowerCase().includes(term)
-      const visible=matches
+      const visible=matches && (filter===0 || !!item.html)
       card.hidden=link.hidden=!visible
-      if(!visible)continue
       if(reset)setEdition(filter===2?null:filter===0)
+      if(!visible)continue
       menu.createEl('option',{text:item.title,attr:{value:item.lang}})
       count++
     }

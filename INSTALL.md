@@ -6,6 +6,12 @@
 请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 安装或升级 Crisp，只配置我在用的入口，先备份现有配置，让 T3 默认渲染整篇回复、Hermes 默认用 Crisp 生成调研报告，并用离线示例验证字号、双图布局、编辑和导出。
 ```
 
+**只更新已装好的 Crisp**　把下面这句话发给 Agent。使用离线包时把 ZIP 一并交给它。
+
+```text
+请按所附 Crisp 更新包的 INSTALL.md 升级我已安装的入口。没有附件时按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 使用最新 main。保留配置、链接和自定义内容，离线验收后告知更新结果和备份位置。
+```
+
 ## 选择入口
 
 先确认用户实际使用的 Agent、运行主机、账户和配置目录。多个环境不明确时让用户选。只安装正在使用的入口，可同时选多个。远程运行时在对应主机上操作。安装前检查脚本范围，备份要改的配置，保留其他插件和技能。只用本地示例验证，不发送真实消息。缺少工具或权限时说明哪些步骤还没完成。
@@ -14,7 +20,7 @@
 - T3 中选择 Hermes Agent（本地命令型 ACP），按第二节。Hermes 在本机或远程主机都可以，安装位置以 T3 服务所在环境为准。
 - 在已有 Hermes 渠道接收独立的可编辑 HTML 报告，按第三节。两种 Hermes 用法可以同时安装。无需部署网页聊天服务或绑定其他人的 NAS。
 
-在新目录获取最新 `main` 源码，或解压 [main ZIP](https://github.com/Hsenn1015/crisp-desk/archive/refs/heads/main.zip)。旧版 Release 不包含本次更新。以下命令从项目根目录运行。**已装过的入口先看[升级已有安装](#升级已有安装)**，新入口按下方对应章节安装。
+有更新包时直接解压，进入含 `INSTALL.md` 的目录，跳过下载。否则在新目录获取最新 `main` 源码，或解压 [main ZIP](https://github.com/Hsenn1015/crisp-desk/archive/refs/heads/main.zip)。旧版 Release 不包含本次更新。以下命令从项目根目录运行。**已装过的入口先看[升级已有安装](#升级已有安装)**，新入口按下方对应章节安装。
 
 ```sh
 git clone --depth 1 --branch main https://github.com/Hsenn1015/crisp-desk.git
@@ -64,28 +70,22 @@ hermes skills list
 
 ## 升级已有安装
 
-**T3 普通 Agent 和 Hermes ACP** 使用 `crisp-t3`。安装器遇到同名目录或链接会停止。先在临时目录试装，再对照实际加载的旧目录。以下以 Codex 为例。升级 Hermes ACP 时改用其实际目录，并在安装命令末尾加 `--hermes`。
+确认当前用户和 Agent 实际加载的技能目录。只更新已经存在的入口，每个目录运行一条命令。命令从解压后的源码根目录执行。两个安装器在目标不存在时都能执行初装，所以只升级时先确认 `crisp-t3` 或 `crisp-desk` 已存在。
 
-```sh
-old="$(cd "$HOME/.codex/skills/crisp-t3" && pwd -P)" || exit 1
-stage="$(mktemp -d)" || exit 1
-python3 -B scripts/install_t3.py "$stage"
-python3 -B "$stage/crisp-t3/scripts/render_t3.py" "$stage/crisp-t3/examples/周末试用.md"
-diff -qr "$old" "$stage/crisp-t3"
-```
+| 入口 | 更新命令 |
+| --- | --- |
+| T3 中的 Codex | `python3 -B scripts/install_t3.py "$HOME/.codex/skills" --upgrade` |
+| T3 中的其他 Agent | 同上，将路径替换为[实际技能父目录](docs/t3.md#1-确认安装位置) |
+| T3 中的 Hermes ACP | `python3 -B scripts/install_t3.py "$HOME/.local/share/crisp-hermes" --upgrade` |
+| 独立 Hermes 报告 | 在网关账户下核对 `HERMES_HOME` 后运行 `python3 -B install.py --upgrade` |
 
-`diff` 返回 1 表示内容有差异。核对差异后，将旧目录完整备份到技能搜索路径之外。在原位置更新整套文件并保留本地定制。多个入口共享同一目录时只更新一次，保留链接。已接入 ACP 的实例沿用原命令，避免重复套用转接脚本。用原路径重新验收，失败时还原备份。
+- **已是当前版本**　无需操作，重复执行不产生新备份。
+- **旧版已备份**　原版技能已更新。T3 备份在技能父目录的上一级，Hermes 报告备份在 `HERMES_HOME` 下。记下终端打印的完整路径。已有的 ACP 转接脚本会保留，不必再改 Provider 命令或重复添加个人指令。
+- **未覆盖**　安装器无法确认原版、发现本地改动或遇到技能链接时，会停止。不要删除目录或强制覆盖。共享链接先核对指向，确认同一实际安装只更新一次。定制版可先用 `python3 -B scripts/install_t3.py "$(mktemp -d)"` 在临时目录生成 T3 原版，供比较差异。Hermes ACP 版在命令末尾加 `--hermes`。
 
-**独立 Hermes 报告** 使用 `crisp-desk`。在网关账户下确认 `HERMES_HOME`，从最新源码根目录执行下列命令。两种 Hermes 入口都在用时，两个目录都要更新。
+两种 Hermes 入口都在用时分别更新。按下方步骤验证原路径，独立报告另用 `hermes skills list` 确认技能。如果验收失败，保留出错版本并将本次备份的技能目录还原到原路径，保留收件箱及个人配置。更新后新开对话。之前生成的 HTML 要从原 Markdown 重新生成。
 
-```sh
-python3 -B install.py --upgrade
-hermes skills list
-```
-
-安装器只自动升级可识别且未修改的版本，旧版备份路径会打印在终端。遇到自定义版本时先保留原目录、对比差异。回退时只恢复本次备份的技能目录，保留收件箱和配置。
-
-升级后核对第一节或第三节的自动渲染指令，已有规则无需重复添加。新开对话再试用。以前的 HTML 内含旧版脚本，需从原 Markdown 重新生成。
+另有独立部署的 Crisp Desk 聊天网页时，按[聊天升级说明](chat/README.md)同步更新服务及渠道插件。只安装 T3 或独立报告的用户可跳过。
 
 ## 验收与使用
 
@@ -124,5 +124,7 @@ unit: 单
 第4周: 50
 ```
 ````
+
+**确认升级到 53 种组件**　将上例的柱状图围栏名改为 `sketch-donut`，删除三行末尾的颜色单词，保留原数字。重新渲染后，环形图合计应为 140。点任意扇区看明细，把门店改成 76，应用后合计应变为 150。打开独立 HTML 可导出 SVG。要看所有新图，可从源码根目录运行 `python3 -B tests/gallery.py`，用浏览器打开打印的文件并筛选「数据图表」。[查阅 12 种图表的字段与适用场景](references/components.md#12-种数据图表怎么选)。
 
 更多写法见[按场景选组件](references/components.md#按场景选组件)和[两张图怎么放](references/components.md#两张图怎么放)。验收时分别说明文件是否生成、技能是否加载、真实 T3 会话是否已内嵌。不要将安装日志、配置或聊天记录发给第三方。

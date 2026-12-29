@@ -1,0 +1,19 @@
+.cs-data-chart{min-width:0;padding:1em;display:flex;flex-direction:column;gap:.65em}
+.cs-data-chart .sketch-inkplot-head{margin:0}
+.cs-data-scroll{overflow-x:auto;max-width:100%;margin-block:auto}
+.cs-data-chart svg{display:block;width:100%;height:auto;max-width:35em;margin:auto}
+.cs-data-chart svg text{font-family:inherit}
+.cs-data-chart g[tabindex]{cursor:crosshair;outline-offset:-2px}
+.cs-data-chart g[tabindex]:is(:hover,:focus){opacity:.82}
+.cs-data-key,.cs-data-foot,.cs-data-key>span{display:flex;align-items:center}
+.cs-data-key,.cs-data-foot{flex-wrap:wrap;font-size:.86em;color:var(--ui);gap:.25em 1.2em;line-height:1.45}
+.cs-data-key{justify-content:center}
+.cs-data-key>span{gap:.4em;min-width:0}
+.cs-data-key i{width:.86em;height:.86em;flex-shrink:0;border:1px solid;border-radius:3px}
+.cs-data-foot{border-top:1px solid var(--edge);padding-top:.55em}
+.cs-data-foot output{flex:1 1 8em;min-width:0;overflow-wrap:anywhere}
+.cs-data-foot button{border:0;color:var(--cs-mint);font:inherit;font-weight:600;background:var(--cs-mint-tint);border-radius:6px;cursor:pointer;padding:.3em .65em}
+.cs-data-foot textarea{flex-basis:100%;min-width:0}
+#read .chart-pair>.widget>.cs-data-chart{height:100%}
+@container (max-width:355px){.cs-data-chart{padding:.65em}}
+@media print{.cs-data-foot{display:none}}

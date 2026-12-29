@@ -677,9 +677,9 @@ th{background:var(--cs-accent-tint);color:var(--h1-color)}
     grid-auto-flow:column;column-gap:20px;
     & > :is(h2,h3,h4) {margin-top:0}
     & > .t3-editor {container-type:inline-size;min-width:0}
-    & > .widget > :is(.sketch-inkplot,.cs-plot) {height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+    & > .widget > :is(.sketch-inkplot,.cs-plot:not(.cs-data-chart)) {height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
     &:has(>[data-kind="sketch-timeline"]) {align-items:start}
-    & > .widget > :has(>.sketch-inkplot-head) {grid-template-rows:auto 1fr}
+    & > .widget > :not(.cs-data-chart):has(>.sketch-inkplot-head) {grid-template-rows:auto 1fr}
   }
 }
 #read .desk-column>.widget:last-child,#read [data-kind="sketch-text"]>:last-child{margin-bottom:0}

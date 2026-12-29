@@ -16,7 +16,9 @@
 请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 安装或升级 Crisp，只配置我在用的入口，先备份现有配置，让 T3 默认渲染整篇回复、Hermes 默认用 Crisp 生成调研报告，并用离线示例验证字号、双图布局、编辑和导出。
 ```
 
-[安装与验收](INSTALL.md) · [升级已有安装](INSTALL.md#升级已有安装) · [T3 设置](docs/t3.md) · [按场景选组件](references/components.md#按场景选组件) · [示例行程](examples/周末试用.md)
+[安装与一句话更新](INSTALL.md) · [各入口升级命令](INSTALL.md#升级已有安装) · [T3 设置](docs/t3.md) · [按场景选组件](references/components.md#按场景选组件) · [示例行程](examples/周末试用.md)
+
+已有安装可用 `--upgrade` 更新。安装器会先备份识别出的旧版，保留已有 Hermes ACP 接入，跳过相同版本。遇到自定义内容时保留原目录。
 
 新回复右上角的「样式」可以调整正文、卡片字号和行距。调研报告中，[连续两组小标题和短图](references/components.md#两张图怎么放)在正文宽度达到 880 像素时自动并排，窄屏按原顺序阅读。
 
@@ -26,14 +28,25 @@
 
 | 想做什么 | 需要准备 | 去哪里操作 |
 | --- | --- | --- |
-| 先看全部组件 | 浏览器 | 在[下载页](https://github.com/Hsenn1015/crisp-desk/releases/latest)下载 `Crisp-Desk-Gallery.html`，保存后用浏览器打开，试试「手机宽度」和「源码」 |
+| 预览 53 种组件 | Python 3 和浏览器 | 在最新 main 源码根目录运行 `python3 -B tests/gallery.py`，打开输出路径，选择「数据图表」试用新图，切换手机宽度或查看源码 |
 | 让 T3 Code 自动排版回复 | Python 3 和支持 HTML 工具的 T3 会话 | [按当前 Agent 安装，含 Hermes ACP](INSTALL.md) |
 | 用手机和电脑与 Hermes 聊天 | 运行 Hermes 的 Linux 主机、Python 3.11+、用户级 systemd | 用完整源码，按[安装和配对指南](chat/README.md)启动网关渠道与网页服务 |
 | 在原来的 Hermes 会话收报告 | 已能对话的 Hermes、Python 3 | 在网关主机用 [main 源码安装报告技能](docs/组件与投递.md#给-hermes-安装技能) |
 | 让其他 Agent 生成同样的卡片报告 | Python 3、UTF-8 Markdown | 把正文交给[投递脚本](docs/组件与投递.md#从命令行或其他-agent-投递) |
 | 只在 Obsidian 中写卡片 | Obsidian 1.5.0+ | 直接安装 [Crisp Sketch Charts 插件和主题](https://github.com/Hsenn1015/obsidian-crisp-sketch)，无需部署聊天服务 |
 
-Crisp Desk 自带阅读器，包含 39 种 Sketch 代码块以及 Mermaid 流程图、时序图，共 41 个预览示例。双向聊天目前接入 Hermes。其他 Agent 可以输出独立报告或投递到收件箱。
+Crisp Desk、T3 和 Hermes 报告可使用 **53 种组件**。其中 39 种 Sketch 组件和 2 种 Mermaid 图解可与 Obsidian 对照，另有 12 种由 Crisp 渲染的[数据图表](references/components.md#12-种数据图表怎么选)。原版 Obsidian 插件直接阅读时建议用前 41 种或附 SVG。双向聊天目前接入 Hermes。其他 Agent 可以输出独立报告或投递到收件箱。
+
+## 选一张图
+
+| 想回答的问题 | 可用图表 |
+| --- | --- |
+| 两组指标如何变化，日内波动有多大 | 双线趋势图、区间带图、堆叠面积图 |
+| 哪个组进步最多，实际与目标差多少 | 分组柱状图、哑铃图、子弹图 |
+| 订单来自哪里，哪个阶段流失最多 | 环形图、矩形树图、转化漏斗图 |
+| 期末如何计算，变量有何关系，耗时如何分布 | 瀑布图、气泡图、箱线图 |
+
+[选图和字段顺序](references/components.md#12-种数据图表怎么选) · [12 个可复制示例](references/components.md#双线趋势图--sketch-dual-line) · [带来源和五数概括的调研示例](references/research.md)
 
 ## 获取源码并离线试用
 

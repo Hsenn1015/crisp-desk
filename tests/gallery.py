@@ -12,13 +12,17 @@ read = lambda f: f.read_text(encoding="utf-8")
 plugin = json.loads(read(here / 'preview-plugin.json'))
 diagrams = json.loads(read(here / 'preview-mermaid.json'))
 guide = read(root / "references/components.md")
-examples = {k: body.strip() for k,body in re.findall(
-    r'^## [^\n]+ · ([a-z-]+)\n(.*?)(?=^## |\Z)',guide,re.M|re.S)}
+examples = {k: (title,body.strip()) for title,k,body in re.findall(
+    r'^## ([^\n]+) · ([a-z-]+)\n(.*?)(?=^## |\Z)',guide,re.M|re.S)}
 examples.pop('sketch-live')  # Chat only, no matching Obsidian component.
 plugin['items'] = diagrams + plugin['items']
-assert len(examples)==len(plugin['items'])==41
+assert len(plugin['items'])==41
 for item in plugin['items']:
-    item['desk']=examples[item['lang']]
+    _,item['desk']=examples.pop(item['lang'])
+# Crisp-only charts have live Markdown examples and no Obsidian snapshot.
+assert len(examples)==12
+for lang,(title,body) in examples.items():
+    plugin['items'].append(dict(lang=lang,title=title,desk=body))
 plugin['deskCSS'],renderer = reader_assets()
 data = json.dumps(plugin,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
 template = read(here/'gallery.html')
