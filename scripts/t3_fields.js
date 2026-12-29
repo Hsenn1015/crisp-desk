@@ -3,7 +3,7 @@ function t3Fields(root,name,source,change) {
   const lines=source.split('\n')
   if (!name.startsWith('sketch-') || source.length>8000 || lines.length>100) return false
   const labels={
-    zones:'预警与过载 QPS',sla:'P99 上限 (ms)',window:'影响时段',mode:'输入模式',
+    zones:'参考值或分区 QPS',sla:'P99 上限 (ms)',window:'影响时段',mode:'输入模式',
     title:'标题',subtitle:'副标题',sub:'副标题',body:'正文',text:'文字',desc:'描述',quote:'摘录',author:'作者',
     color:'颜色',style:'样式',type:'类型',tag:'标签',badge:'徽章',status:'状态',meta:'信息',open:'默认展开',
     unit:'单位',suffix:'单位',prefix:'前缀',cols:'列数',series:'系列',max:'上限',data:'数据',labels:'标签',
@@ -81,6 +81,10 @@ function t3Fields(root,name,source,change) {
       const cost=line.match(/^\s*(?:[-*+]\s*)?(?:\[([ xX])\]\s*)?[^|]*\|(?:[^|]*\|)?\s*([^|]+?)\s*\|\s*([\d,.]+)\s*([a-z]{3})?\s*$/id)
       if (cost) row(cost,'已付','项目',cost[4]?'金额 · '+cost[4]:'金额')
       continue
+    }
+    if (columns?.engineering && kind==='sketch-boxplot') {
+      const sample=sampleFields(line)
+      if (sample) { row(sample,columns.label,...columns.names); continue }
     }
     if (columns?.engineering && line.includes('|')) {
       const event=line.match(/^\s*event\s*[:：]\s*([^|]+?)\s*\|\s*([^|]+?)\s*$/id)

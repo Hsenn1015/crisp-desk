@@ -2,7 +2,7 @@
 
 在手机和电脑上与自己的 Hermes 聊天。让它把四周的阅读记录画成折线图、把行程排成时间线，或者边聊边做一张可复用的交互卡片。喜欢的回复可以导出成 Markdown，在 [Obsidian Crisp Sketch](https://github.com/Hsenn1015/obsidian-crisp-sketch) 里继续编辑。
 
-**[下载与离线体验](https://github.com/Hsenn1015/crisp-desk/releases/latest)** · [接入 Hermes 聊天](chat/README.md) · [只装报告技能](docs/组件与投递.md) · [配套 Obsidian 主题和插件](https://github.com/Hsenn1015/obsidian-crisp-sketch#安装)
+**[下载最新源码 ZIP](https://github.com/Hsenn1015/crisp-desk/archive/refs/heads/main.zip)** · [已发布版本](https://github.com/Hsenn1015/crisp-desk/releases/latest) · [接入 Hermes 聊天](chat/README.md) · [只装报告技能](docs/组件与投递.md) · [配套 Obsidian 主题和插件](https://github.com/Hsenn1015/obsidian-crisp-sketch#安装)
 
 ![Crisp Desk 中的四周阅读月报，包含每周阅读量、打卡日历和共读会票根](docs/images/overview.png)
 
@@ -13,12 +13,18 @@
 把下面这句话发给能操作你电脑或服务器的 Agent。T3 Code 可以在对话里直接显示回复和卡片，Hermes 还可以生成独立的 HTML 报告。打开新生成的卡片，拖动边缘调大小，点铅笔改内容，关闭前复制或导出 Markdown。
 
 ```text
-请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 安装或升级 Crisp，只配置我在用的入口，先备份现有配置，让 T3 默认渲染整篇回复、Hermes 默认用 Crisp 生成调研报告，并用离线示例验证字号、双图布局、编辑和导出。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 给我正在使用的入口安装 Crisp，已有安装先备份再升级。让 T3 默认渲染整篇回复，让 Hermes 默认用 Crisp 写调研报告。用离线示例检查图表、字号、布局、编辑和导出。
 ```
 
-[安装与一句话更新](INSTALL.md) · [各入口升级命令](INSTALL.md#升级已有安装) · [T3 设置](docs/t3.md) · [按场景选组件](references/components.md#按场景选组件) · [示例行程](examples/周末试用.md)
+**只更新已有安装**，复制这一句即可。
 
-已有安装可用 `--upgrade` 更新。安装器会先备份识别出的旧版，保留已有 Hermes ACP 接入，跳过相同版本。遇到自定义内容时保留原目录。
+```text
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 只升级已安装的 Crisp 入口。保留配置、链接和自定义内容，共享目录只更新一次。离线验证压测曲线和箱线图，告诉我各入口的结果和备份位置。
+```
+
+[安装与离线升级](INSTALL.md) · [各入口升级命令](INSTALL.md#升级已有安装) · [T3 设置](docs/t3.md) · [按场景选组件](references/components.md#按场景选组件) · [示例行程](examples/周末试用.md)
+
+**本次更新**保留 57 种组件，增加交付前自查。压测曲线支持单条 QPS 参考线，原始样本箱线图支持中英文冒号。遇到无法识别的组件格式，展开提示即可查看原文和行号。[验证新版与自动选图](INSTALL.md#验证新版与自动选图)
 
 新回复右上角的「样式」可以调整正文、卡片字号和行距。调研报告中，[连续两组小标题和短图](references/components.md#两张图怎么放)在正文宽度达到 880 像素时自动并排，窄屏按原顺序阅读。
 

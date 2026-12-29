@@ -12,6 +12,12 @@ function isEngineeringChart(name,source) {
     (name!=='sketch-boxplot' || /^\s*mode\s*[:：]\s*samples\s*$/mi.test(source))
 }
 
+// Only the explicit sample mode may use a colon in place of the vertical bar.
+// Match the original spans as well so editing never rewrites the separator.
+function sampleFields(line) {
+  return line.match(/^\s*(?!(?:title|subtitle|unit|mode)\s*[:：])([^:：|]+?)\s*[:：]\s*([^|]+?)\s*$/id)
+}
+
 function engineeringData(name,source) {
   const kind=name.slice(7), meta={events:[]}, rows=[], parents=[]
   const split=s=>s.split(/[,，]/).map(v=>v.trim())
@@ -32,7 +38,8 @@ function engineeringData(name,source) {
       } else meta[field]=value
       continue
     }
-    const [label,...parts]=line.split('|').map(s=>s.trim())
+    const sample=kind==='boxplot' && sampleFields(line)
+    const [label,...parts]=sample?sample.slice(1):line.split('|').map(s=>s.trim())
     if (!label || parts.some(s=>!s) || parts.length!==engineeringCharts[name].length-2) return
     const row={label}
     if (kind==='trace') row.status=parts.pop()
@@ -65,7 +72,9 @@ function engineeringData(name,source) {
   const inRange=t=>t>=rows[0].time && t<=rows[n-1].time
   for (const key of ['window','zones']) if (meta[key]) {
     const pair=meta[key]=split(meta[key]).map(key==='window'?minute:number)
-    if (pair.length!==2 || !pair.every(inRange) || pair[0]>=pair[1]) return
+    if (!pair.every(inRange)) return
+    if (key==='zones' && pair.length===1) continue
+    if (pair.length!==2 || pair[0]>=pair[1]) return
   }
   if (meta.events.some(e=>!inRange(e.time))) return
   meta.events.sort((a,b)=>a.time-b.time)
@@ -290,8 +299,12 @@ function drawLoadcurve(chart) {
   caption(x0+144,cols[0],green)
   caption(x0+288,cols[2]+'（右轴）',red,'4 4',204)
   if(sla!=null)caption(x0+530,'SLA · P99 ≤ '+fmt(sla)+' ms',green,'7 4',210)
-  if(zones){
-    const bounds=[min,...zones.map(t=>Math.min(max,Math.max(min,t))),max].map(x)
+  if(zones?.length===1){
+    const px=x(zones[0])
+    line(svg,px,top-7,px,base,sub,1.4,'4 4')
+    txt(svg,Math.min(x1-70,Math.max(x0+70,px)),top-15,'参考 '+fmt(zones[0])+' QPS','middle',sub,13,true)
+  } else if(zones){
+    const bounds=[min,...zones,max].map(x)
     ;['健康区','预警区','过载区'].forEach((s,j)=>{
       const start=bounds[j],width=bounds[j+1]-start, color=[green,amber,red][j]
       if(!width)return

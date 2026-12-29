@@ -359,7 +359,7 @@ function t3Editor(markdown, read, host) {
       const valid=Object.values(controls).every(input=>input.validity.valid)
       const next=valid && makeBox(block,value())
       apply.disabled=!next
-      error.textContent=next?'':valid?'内容格式有误，请检查字段或源码。':'宽度 160–1600，高度 64–2400，缩放 45–200%。'
+      error.textContent=next?'':valid?componentHint(block.name,raw.value):'宽度 160–1600，高度 64–2400，缩放 45–200%。'
       preview.replaceChildren()
       if (next) preview.append(next)
     }

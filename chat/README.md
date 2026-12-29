@@ -201,9 +201,11 @@ journalctl --user -u hermes-gateway.service -n 50 --no-pager
 
 ## 升级与回退
 
-源码和运行目录分开。拉取代码后，正在运行的程序不会自动改变。只升级技能可看[技能升级说明](../docs/组件与投递.md#升级与撤销)。
+源码和运行目录分开。拉取代码后，正在运行的程序不会自动改变。本次更新涉及网页渲染器、`crispdesk` 渠道的回复指引和 `crisp-desk` 技能。使用网页聊天时按下文同步三处。只用独立报告时看[技能升级说明](../docs/组件与投递.md#升级与撤销)。
 
 1. 完成正在运行的任务，记录当前版本，停掉 `crisp-chat.service` 和 `hermes-gateway.service`。这也会暂停其他 Hermes 渠道。
 2. 把 `~/.local/share/crisp-chat/state/`、连接配置、服务覆盖项、Hermes 的 `.env` 和 `config.yaml` 备份到仅自己可读的仓库外目录。保存旧的 `app/`、`venv/`、用户服务文件、`plugins/crispdesk/` 和 `skills/crisp-desk/`，将这五项从原位置移出。旧插件和技能放在扫描目录之外。不要移走当前 `state/`。
 3. 从新源码重复第 2、3 步。保留原有授权，核对服务覆盖项，再按第 4 步复测。已配置私网时，请在授权电脑上按当前 `CRISP_BIND` 和 `CRISP_PORT` 测试网页和试聊。失败时停止两项服务，移出新程序，把旧程序放回原路径，虚拟环境也要还原到原路径。若需恢复数据库，先保留失败时的完整 `state/`，恢复旧快照会丢失快照之后的新增记录。
 4. 运行 `systemctl --user daemon-reload` 后重启网关和聊天服务。若只想停用网页，运行 `systemctl --user disable --now crisp-chat.service`。彻底停用渠道时再从已启用列表移除 `crispdesk`，移除对应的 `CRISPDESK_ALLOWED_USERS` 变量并重启网关。无需删除聊天数据。
+
+升级后刷新页面并新开会话。可用[模拟压测问题](../INSTALL.md#验证新版与自动选图)核对选图和数值。若图表显示格式提示，展开查看行号和原文。若新旧页面表现不同，先核对运行中的服务版本与浏览器实际加载的资源。

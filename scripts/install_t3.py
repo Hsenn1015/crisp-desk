@@ -20,6 +20,8 @@ ORIGINALS = {
     "6b00bb7c658692334057a067891d9d6d08f6b2c9cd7998bc114906681bf87131",  # 53 components ACP
     "41a4162bfab70d6bb87f7f6709981261760e6c2156089603e6631d602fbd7b31",  # 57 components
     "d9b848b4c450c131b2934fbf3d7fcc6ea750c643a19dc794b3bd40e74ead7a30",  # 57 components ACP
+    "5fa77481ee817b37abac1e5ef44aa7995869fa215f254a8ea91bb2e491ae8406",  # 57 component checks
+    "02af12b9200a0a57fa167d2798003d3ad5bcb5f3cc9023c5590f04162d142f72",  # 57 component checks ACP
 }
 
 

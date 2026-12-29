@@ -650,6 +650,9 @@ pre{padding:20px;border:1px solid var(--edge);border-radius:10px;background:var(
   .theme-dark & > pre::before {background:var(--cs-coral);box-shadow:15px 0 var(--cs-amber),30px 0 var(--cs-mint)}
 }
 .widget{margin-bottom:1em}
+.cs-invalid{margin:0 0 1em;border-left:3px solid var(--cs-amber);padding:.45em .8em;background:var(--soft);overflow-wrap:anywhere}
+.cs-invalid>summary{cursor:pointer;color:var(--text-normal);font-size:.9em}
+.cs-invalid>pre{overflow:auto;max-width:100%}
 .table-wrap{overflow-x:auto;margin-bottom:1em}
 table{border-collapse:collapse;width:100%;font-size:.94em}
 th,td{padding:6px 10px;border-bottom:1px solid var(--edge);text-align:left;min-width:4em}

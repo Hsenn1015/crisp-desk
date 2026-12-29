@@ -3,22 +3,23 @@
 把下面这句话发给能操作目标电脑或服务器的 Agent。需要 Python 3，以及已经能对话的 T3 Code 或 Hermes。示例使用虚构数据。
 
 ```text
-请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 安装或升级 Crisp，只配置我在用的入口，先备份现有配置，让 T3 默认渲染整篇回复、Hermes 默认用 Crisp 生成调研报告，并用离线示例验证字号、双图布局、编辑和导出。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 给我正在使用的入口安装 Crisp，已有安装先备份再升级。让 T3 默认渲染整篇回复，让 Hermes 默认用 Crisp 写调研报告。用离线示例检查图表、字号、布局、编辑和导出。
 ```
 
-**只更新已装好的 Crisp**　把下面这句话发给 Agent。使用离线包时把 ZIP 一并交给它。
+**只更新已装好的 Crisp**　在线更新时复制下面这句话。离线更新时把第一句换成「请按所附更新包里的 INSTALL.md 只升级已安装的 Crisp 入口」，并附上包含源码的 ZIP。
 
 ```text
-请按所附 Crisp 更新包的 INSTALL.md 升级我已安装的入口。没有附件时按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 使用最新 main。保留配置、链接和自定义内容，离线验收后告知更新结果和备份位置。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 只升级已安装的 Crisp 入口。保留配置、链接和自定义内容，共享目录只更新一次。离线验证压测曲线和箱线图，告诉我各入口的结果和备份位置。
 ```
 
 ## 选择入口
 
 先确认用户实际使用的 Agent、运行主机、账户和配置目录。多个环境不明确时让用户选。只安装正在使用的入口，可同时选多个。远程运行时在对应主机上操作。安装前检查脚本范围，备份要改的配置，保留其他插件和技能。只用本地示例验证，不发送真实消息。缺少工具或权限时说明哪些步骤还没完成。
 
-- T3 中主要用 Codex、Claude、Gemini 等支持 HTML 工具的 Agent，按第一节。
+- T3 中的 Codex、Antigravity、Claude Code 和 Gemini CLI 使用 `crisp-t3`，按第一节核对各自的技能目录。对话内嵌需要当前会话提供 HTML 工具。
 - T3 中选择 Hermes Agent（本地命令型 ACP），按第二节。Hermes 在本机或远程主机都可以，安装位置以 T3 服务所在环境为准。
 - 在已有 Hermes 渠道接收独立的可编辑 HTML 报告，按第三节。两种 Hermes 用法可以同时安装。无需部署网页聊天服务或绑定其他人的 NAS。
+- 在浏览器中使用自托管的 Crisp Desk 聊天网页，按[网页和渠道插件指南](chat/README.md)操作。网页服务、网关插件和报告技能需要一起核对。
 
 有更新包时直接解压，进入含 `INSTALL.md` 的目录，跳过下载。否则在新目录获取最新 `main` 源码，或解压 [main ZIP](https://github.com/Hsenn1015/crisp-desk/archive/refs/heads/main.zip)。旧版 Release 不包含本次更新。以下命令从项目根目录运行。**已装过的入口先看[升级已有安装](#升级已有安装)**，新入口按下方对应章节安装。
 
@@ -70,12 +71,16 @@ hermes skills list
 
 ## 升级已有安装
 
-确认当前用户和 Agent 实际加载的技能目录。只更新已经存在的入口，每个目录运行一条命令。命令从解压后的源码根目录执行。两个安装器在目标不存在时都能执行初装，所以只升级时先确认 `crisp-t3` 或 `crisp-desk` 已存在。
+从最新 `main` 或本次更新包的根目录运行。只拉取源码不会改变已安装的技能。**两个安装器在目标不存在时都能执行初装**，所以先确认运行账户、主机和实际加载的 `crisp-t3` 或 `crisp-desk` 目录。 [核对各 Agent 的技能目录和指令文件](docs/t3.md#1-确认安装位置)
+
+多个 Agent 通过符号链接共用一份 `crisp-t3` 时，只向安装器传入真实副本的父目录，升级一次，保留各入口的链接。独立副本逐一升级。下表按常见目录举例，路径有变时以当前实例为准。
 
 | 入口 | 更新命令 |
 | --- | --- |
 | T3 中的 Codex | `python3 -B scripts/install_t3.py "$HOME/.codex/skills" --upgrade` |
-| T3 中的其他 Agent | 同上，将路径替换为[实际技能父目录](docs/t3.md#1-确认安装位置) |
+| T3 中的 Antigravity | `python3 -B scripts/install_t3.py "$HOME/.gemini/config/skills" --upgrade` |
+| T3 中的 Claude Code | `python3 -B scripts/install_t3.py "$HOME/.claude/skills" --upgrade` |
+| T3 中的 Gemini CLI | `python3 -B scripts/install_t3.py "$HOME/.gemini/skills" --upgrade` |
 | T3 中的 Hermes ACP | `python3 -B scripts/install_t3.py "$HOME/.local/share/crisp-hermes" --upgrade` |
 | 独立 Hermes 报告 | 在网关账户下核对 `HERMES_HOME` 后运行 `python3 -B install.py --upgrade` |
 
@@ -85,7 +90,7 @@ hermes skills list
 
 两种 Hermes 入口都在用时分别更新。按下方步骤验证原路径，独立报告另用 `hermes skills list` 确认技能。如果验收失败，保留出错版本并将本次备份的技能目录还原到原路径，保留收件箱及个人配置。更新后新开对话。之前生成的 HTML 要从原 Markdown 重新生成。
 
-另有独立部署的 Crisp Desk 聊天网页时，按[聊天升级说明](chat/README.md)同步更新服务及渠道插件。只安装 T3 或独立报告的用户可跳过。
+另有独立部署的 Crisp Desk 聊天网页时，按[聊天升级说明](chat/README.md#升级与回退)同步更新服务及渠道插件。只安装 T3 或独立报告的用户可跳过。
 
 ## 验收与使用
 
@@ -130,3 +135,21 @@ unit: 单
 **核对编辑与导出**　将上例的柱状图围栏名改为 `sketch-donut`，删除三行末尾的颜色单词，保留原数字。重新渲染后，环形图合计应为 140。点任意扇区看明细，把门店改成 76，应用后合计应变为 150。打开独立 HTML 可导出 SVG。要看所有新图，可从源码根目录运行 `python3 -B tests/gallery.py`，用浏览器打开打印的文件并筛选「数据图表」。查看[数据图表字段](references/components.md#12-种数据图表怎么选)和[工程场景选图说明](references/components.md#工程评审和复盘怎么选图)。
 
 更多写法见[按场景选组件](references/components.md#按场景选组件)和[两张图怎么放](references/components.md#两张图怎么放)。验收时分别说明文件是否生成、技能是否加载、真实 T3 会话是否已内嵌。不要将安装日志、配置或聊天记录发给第三方。
+
+### 验证新版与自动选图
+
+**离线验证新版。** 本次更新前后都是 57 种组件。用上文的安装路径渲染[工程复盘](examples/工程复盘.md)的临时副本，依次测试下列改动，保留原文件。
+
+| 修改副本 | 预期结果 |
+| --- | --- |
+| 把 `zones: 620, 830` 改成 `zones: 620` | 在 620 QPS 处显示一条竖向参考线，保留 P99 目标线 |
+| 在 `mode: samples` 中把「检索服务」后的竖线换成英文或中文冒号 | 样本仍有 15 个，P95 仍为 111.6 ms |
+| 临时改为 `zones: 830, 620` | 提示行号和检查方法，展开能看原文。改回递增顺序并重新生成后恢复图表 |
+
+**可选的自动选图测试。** 需要验证模型时，在目标 Agent 的新对话里发下面这段模拟数据。离线安装验收无需发送。
+
+```text
+请给研发团队写一份性能压测报告，判断现有配置能否上线。以下均为模拟数据，不执行真实压测。验收要求为 700 QPS 时 P99 ≤ 150 ms 且 5xx ≤ 0.5%。按 QPS、P50 毫秒、P99 毫秒、5xx 百分数排列，三档分别为 (400,31,74,0.2)、(620,49,126,0.3)、(700,63,168,0.6)。另在 620 QPS 各抽取 5 次成功请求，连接等待时间单位为毫秒，旧版为 2、3、4、5、6，新版为 2、3、4、9、18。请说明结论和下一步排查重点。
+```
+
+记录 Agent 是否主动选择压测曲线和原始样本箱线图。核对 620 QPS 是最高通过档，700 QPS 两项均超标。少量成功请求不足以确认根因。组件显示成功和结论正确要分别检查，T3 内嵌还需确认 `html_render` 成功回执。

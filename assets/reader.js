@@ -56,6 +56,17 @@ function applyComponentStyle(box,style) {
   }
 }
 
+function componentHint(name,source) {
+  if (name==='sketch-loadcurve') return '检查 QPS 是否递增、P50 是否不高于 P99、错误率是否为 0–100。zones 需填范围内的单值或两个递增值'
+  if (name==='sketch-boxplot') return isEngineeringChart(name,source)?
+    '每组写成「名称 | 样本值, 样本值」，不能留空或带单位':'每组需 5 个递增或相等的统计值。原始样本请注明 mode: samples'
+  if (name==='sketch-trace') return '检查调用层级和偏移，子调用的起止时间必须在父调用内'
+  if (name==='sketch-postmortem') return '按时间升序提供四项指标，检查影响窗口和事件是否在采样范围内'
+  if (name==='sketch-combo') return '每行需三项构成和一项增速，无基期用短横线表示'
+  const fields=dataChartFields(name)
+  return fields?'检查数值和列顺序（'+fields.join('、')+'）':'请核对组件名、字段和分隔符'
+}
+
 // Edits are keyed by original opening line, even when the replacement spans more lines.
 function renderMessage(markdown, container, {edits,onBlock}={}) {
   const lines = markdown.replace(/\r\n?/g, '\n').split('\n')
@@ -101,8 +112,13 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
         onBlock?.(container.lastElementChild,{from,name,source,original})
         continue
       }
-      const raw = !closed || name.startsWith('sketch-') ? lines.slice(from, i).join('\n') : source
-      container.createEl('pre').createEl('code', {text: raw})
+      const raw=lines.slice(from,i).join('\n')
+      if (name.startsWith('sketch-') || name==='mermaid') {
+        const details=container.createEl('details',{cls:'cs-invalid'})
+        const hint=closed?componentHint(name,componentStyle(source).body):'缺少结束围栏'
+        details.createEl('summary',{text:'第 '+(from+1)+' 行 '+name+' 未显示 · '+hint+'（展开原文）'})
+        details.createEl('pre').createEl('code',{text:raw})
+      } else container.createEl('pre').createEl('code', {text:closed?source:raw})
     } else if (tableStart(i)) {
       const table = container.createDiv({cls: 'table-wrap'}).createEl('table')
       const head = table.createEl('thead').createEl('tr')
