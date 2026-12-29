@@ -2,7 +2,7 @@
 function renderChart(name, source, box) {
   const fields = {
     'sketch-line': ['subtitle','prefix','unit','color','smooth'],
-    'sketch-waffle': ['cols','unit','percent'],
+    'sketch-waffle': ['subtitle','cols','unit','percent'],
     'sketch-meter': ['max'],
     'sketch-radar': ['max','series']
   }
@@ -177,6 +177,7 @@ function renderChart(name, source, box) {
       grid.style.maxWidth = Math.min(cols*24-5,cols*220/Math.ceil(tiles/cols))+'px'
       const legend = group.createDiv({cls:'dc-legend'})
       if (meta.title) legend.createDiv({cls:'sketch-inkplot-title',text:meta.title})
+      if (meta.subtitle) legend.createDiv({cls:'sketch-inkplot-sub',text:meta.subtitle})
       rows.forEach((r,i)=>{
         const ink = keycapColor(r.color)
         const tiles=[]

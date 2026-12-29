@@ -61,12 +61,13 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
   const lines = markdown.replace(/\r\n?/g, '\n').split('\n')
   const output = edits && Object.keys(edits).length ? lines.slice() : null
   const inline = (node, text) => {
-    const tokens = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\[\]\n]+)\]\((https?:\/\/[^\s()]+)\)/gi
+    const tokens = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\[\]\n]+)\]\((https?:\/\/[^\s()]+)\)|==([^\s=](?:[^=\n]*[^\s=])?)==(?!=)/gi
     let pos = 0
     for (const m of text.matchAll(tokens)) {
+      if (m[6] && text[m.index-1] === '=') continue
       node.append(text.slice(pos, m.index))
-      const tag = m[1] ? 'code' : m[2] ? 'strong' : m[3] ? 'em' : 'a'
-      const part = node.createEl(tag, {text: m[1] || m[2] || m[3] || m[4]})
+      const tag = m[1] ? 'code' : m[2] ? 'strong' : m[3] ? 'em' : m[4] ? 'a' : 'mark'
+      const part = node.createEl(tag, {text: m[1] || m[2] || m[3] || m[4] || m[6]})
       if (tag === 'a') Object.assign(part, {href: m[5], target: '_blank', rel: 'noopener noreferrer'})
       pos = m.index + m[0].length
     }
@@ -124,12 +125,14 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
       if (ordered) group.start = parseInt(line, 10)
       while (i < lines.length && list.test(lines[i]) && /^\s*\d/.test(lines[i]) === ordered) {
         const item=group.createEl('li'), index=i, text=lines[i++].match(list)[2]
-        const task=container.dataset.kind==='sketch-text' && text.match(/^\[([ xX])\]\s+(.*)$/)
+        const task=text.match(/^\[([ xX])\]\s+(.*)$/)
         if (!task) { inline(item,text); continue }
         item.className='desk-task'
         const label=item.createEl('label')
         const input=label.createEl('input',{attr:{type:'checkbox'}})
         input.checked=task[1]!==' '
+        // Only sketch-text has an editable source block for Markdown export.
+        input.disabled=container.dataset.kind!=='sketch-text'
         inline(label.createSpan(),task[2])
         input.onclick=e=>{
           if (!container.commitLine) return
@@ -138,7 +141,11 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
         }
       }
     } else if (line.startsWith('>')) {
-      inline(container.createEl('blockquote'), lines[i++].replace(/^>\s?/, ''))
+      const quote=container.createEl('blockquote')
+      while (lines[i]?.startsWith('>')) {
+        if (quote.hasChildNodes()) quote.createEl('br')
+        inline(quote,lines[i++].replace(/^>\s?/, ''))
+      }
     } else {
       const p = container.createEl('p')
       inline(p, lines[i++])
@@ -150,6 +157,7 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
   }
 
   groupDayTimelines(container)
+  if (container.id==='read') groupChartPairs(container)
   return output ? output.filter(s=>s!==null).join('\n') : markdown
 
   // Same column and stacking delimiters as Obsidian's sketch-row. Do not
@@ -251,6 +259,21 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
     } else return renderTravel(name,source,box) || renderChart(name,source,box) || renderBlock(name,source,box) ||
       renderPortableCard(name,source,box) || renderPlot(name,source,box)
     return true
+  }
+}
+
+// Move the existing nodes so both charts keep their own edits and source lines.
+function groupChartPairs(container) {
+  const chart=node=>['sketch-bar','sketch-line','sketch-waffle'].includes(node?.dataset.kind)
+  for (const title of container.querySelectorAll(':scope > :is(h2,h3,h4)')) {
+    const left=title.nextElementSibling, next=left?.nextElementSibling, right=next?.nextElementSibling
+    if (next?.tagName!==title.tagName || !chart(left)) continue
+    const shortPlan=right?.dataset.kind==='sketch-timeline' && right.querySelectorAll('.sketch-step').length<=4
+    if (!chart(right) && !shortPlan) continue
+    const pair=document.createElement('section')
+    pair.className='chart-pair'
+    title.before(pair)
+    pair.append(title,left,next,right)
   }
 }
 

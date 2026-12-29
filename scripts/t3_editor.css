@@ -1,28 +1,28 @@
 /* Crisp Desk typography without a second chat bubble inside T3. */
 body {--t3-sage:var(--h3-color);--t3-a:var(--cs-mint-tint)}
-#read {font-size:15px;line-height:1.65;overflow-wrap:anywhere}
-#read :is(p,ul,ol) {font-size:inherit;line-height:inherit;margin-bottom:.65em}
+#read {font-size:var(--t3-text,17px);line-height:var(--t3-leading,1.7);overflow-wrap:anywhere}
+#read :is(p,ul,ol),.narrow #read :is(p,ul,ol) {font-size:inherit;line-height:inherit;margin-bottom:.65em}
+#read .widget:where([data-kind^="sketch-"]:not(.widget .widget)) {font-size:var(--t3-card,16px);line-height:var(--t3-leading,1.7)}
+#read :is(.sketch-step,.sketch-node,.cs-table-card table,.cs-table-card-title,.callout-title) {font-size:inherit}
+#read :is(.sketch-step-time,.sketch-grid .sketch-badge) {font-size:.86em}
+#read :is(.sketch-grid,.sketch-vs,.sketch-flow,.callout,.sketch-details,.cs-table-card,.sketch-step,.callout summary,.sketch-details summary) {line-height:inherit}
 #read :is(h1,h2,h3) {line-height:1.46}
 #read h1 {font-size:1.38em;margin:8px 0}
 #read h2 {font-size:1.15em}
 #read h3 {font-size:1.06em}
 #read strong {color:inherit;box-shadow:none}
 #read pre {font-size:.91em;line-height:1.55;padding:11px;white-space:pre-wrap}
-body.narrow #read {font-size:13.5px}
-body.narrow #read :is(p,ul,ol) {font-size:inherit;line-height:1.6}
 html:not(:has(#t3-theme)) body:not(:has(#app)) {max-width:1040px;margin:auto;background:var(--paper);padding:clamp(5px,2vw,20px)}
 html:fullscreen {overflow:auto;background:var(--background-primary,#fff)}
 html:fullscreen:has(.theme-dark) {background:#181b21}
 html:fullscreen body:not(:has(#app)),body.t3-focus:not(:has(#app)) {box-sizing:border-box;max-width:1120px;margin:auto;padding:clamp(8px,3vw,36px);background:var(--paper)}
-body.t3-focus #read {font-size:1.12em}
 body.t3-focus #read>[data-block]:not(.cs-st-has-w) {width:100%}
 #read [hidden],.t3-panel [hidden] {display:none!important}
 .t3-tools,.t3-row {display:flex;align-items:center;gap:3px;flex-wrap:wrap;font:550 12px/1.35 var(--font-text-theme);color:var(--ui)}
-.t3-tools {margin:0 0 9px;min-height:30px}
+.t3-tools,.narrow .t3-tools {margin:0 0 9px;padding:0;min-height:30px;justify-content:flex-end}
 #app .author {flex-wrap:wrap}
-#app .t3-tools {padding:0;flex:1 0 auto;margin:0 0 0 auto;justify-content:flex-end}
+#app .t3-tools {flex:1 1 auto;margin:0 0 0 auto}
 #app .t3-status {margin:0 4px 0 auto}
-#app.narrow #read {font-size:13.5px}
 #app :disabled {opacity:.45;cursor:default}
 body.t3-focus #app:not(.list) {grid-template-columns:minmax(0,1fr)}
 body.t3-focus #app:not(.list) aside {display:none}
@@ -33,7 +33,25 @@ html:has(#t3-theme):not(:fullscreen) .t3-tools {padding-right:38px}
 :is(.t3-tools,.t3-row) button {border-radius:7px;padding:6px 9px;min-height:30px;white-space:nowrap}
 :is(.t3-tools,.t3-row) button:disabled {opacity:.43;cursor:default}
 :is(.t3-tools,.t3-row) button:is([aria-pressed=true],:hover:not(:disabled)) {color:var(--t3-sage);background:var(--t3-a)}
-.t3-tools>button:last-child {background:var(--soft);color:var(--text-normal)}
+.t3-tools>button:last-child:not(.t3-style) {background:var(--soft);color:var(--text-normal)}
+.t3-tools .t3-style {color:var(--t3-sage);background:var(--t3-a);font-size:13px}
+.t3-style::before {content:"Aa" / "";font:650 15px Georgia,serif;margin-right:5px}
+.t3-tools .t3-style[aria-expanded=true] {color:var(--paper);background:var(--t3-sage)}
+#t3-reading:not([hidden]) {
+  display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;
+  border:1px solid var(--edge);border-radius:12px;background:var(--soft);color:var(--text-normal);
+  font:550 13px/1.5 var(--font-text-theme)
+}
+#t3-reading label {display:grid;grid-template-columns:auto 1fr;gap:0 9px;flex:1 1 125px;align-items:center}
+#t3-reading input {grid-area:2 / 1 / 3 / -1;width:100%;min-width:0;height:28px;margin:0;cursor:pointer;accent-color:var(--t3-sage)}
+#t3-reading output {color:var(--t3-sage);font-variant-numeric:tabular-nums;text-align:right}
+#t3-reading .t3-row {margin-left:auto;font-size:13px}
+#t3-reading button:first-child {background:var(--t3-a);color:var(--t3-sage)}
+@media(max-width:650px){
+  #t3-reading label {grid-template-columns:4em minmax(0,1fr) 3em;flex-basis:100%}
+  #t3-reading input {grid-area:auto}
+}
+@media(max-width:360px){.t3-style:not(:last-child)::before {display:none}}
 #read .t3-primary {color:var(--paper);background:var(--text-normal);padding-inline:13px}
 #read .t3-primary:hover:not(:disabled) {background:var(--t3-sage)}
 #read [data-block] {position:relative;isolation:isolate}
@@ -99,6 +117,8 @@ html:has(#t3-theme):not(:fullscreen) .t3-tools {padding-right:38px}
 .t3-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .t3-panel :is(label input,label select) {font-size:13px}
 @container(max-width:610px) {
+  /* Three text columns still fit at the largest reading size. Wider tables can scroll locally. */
+  #read .cs-table-card table:not(:has(tr>:nth-child(4))) :is(th,td) {min-width:min(4.5em,31cqi)}
   .t3-panel {padding:9px}
   .t3-layout {grid-template-columns:minmax(0,1fr);gap:10px}
   .t3-inputs,.t3-preview {max-height:240px}
@@ -112,7 +132,7 @@ html:has(#t3-theme):not(:fullscreen) .t3-tools {padding-right:38px}
   .t3-panel .t3-row>span {font-size:11px}
 }
 @media print {
-  .t3-panel,.t3-tools,#read .t3-pencil,#read .cs-resize-handle {display:none!important}
+  .t3-panel,.t3-tools,#t3-reading,#read .t3-pencil,#read .cs-resize-handle {display:none!important}
   #read [data-block][hidden] {display:block!important}
   #read [data-block] {outline:none!important}
 }

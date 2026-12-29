@@ -14,6 +14,54 @@ function t3Editor(markdown, read, host) {
     return button
   }
   const status=tools.createSpan({cls:'t3-status',attr:{role:'status'}})
+  const styleButton=btn(tools,'样式',()=>showStyle(panel.hidden),'t3-style')
+  const panel=document.createElement('section')
+  panel.id='t3-reading'
+  panel.setAttribute('aria-label','阅读样式')
+  styleButton.setAttribute('aria-controls',panel.id)
+  function showStyle(open) {
+    panel.hidden=!open
+    styleButton.setAttribute('aria-expanded',String(open))
+  }
+  showStyle(false)
+  panel.onkeydown=e=>{
+    if (e.key==='Escape') {showStyle(false);styleButton.focus()}
+  }
+
+  // Reading preferences belong to this view, never to the editable Markdown.
+  function readingControls() {
+    const key='crisp-t3-reading-v1'
+    const defaults={text:17,card:16,leading:1.7}
+    const sliders={}, values={...defaults}
+    function slider(name,label,min,max,step,unit) {
+      const row=panel.createEl('label')
+      row.createSpan({text:label})
+      const input=row.createEl('input',{attr:{type:'range',min,max,step,'aria-label':label}})
+      const value=row.createEl('output')
+      sliders[name]=n=>{
+        input.value=Number.isFinite(n) && n>=min && n<=max?n:defaults[name]
+        values[name]=input.valueAsNumber
+        value.textContent=input.value+unit
+        read.style.setProperty('--t3-'+name,value.textContent)
+      }
+      input.oninput=()=>{sliders[name](input.valueAsNumber);saveStyle()}
+    }
+    function apply(prefs) {
+      for (const name in sliders) sliders[name](prefs?.[name])
+    }
+    function saveStyle() {
+      if (!framed) try { localStorage.setItem(key,JSON.stringify(values)) } catch {}
+    }
+    slider('text','正文字号',14,24,1,'px')
+    if (blocks.length) slider('card','卡片字号',14,24,1,'px')
+    slider('leading','行距',1.4,2.2,.1,'')
+    const actions=panel.createDiv({cls:'t3-row'})
+    btn(actions,'大字',()=>{apply({text:20,card:19,leading:1.8});saveStyle()})
+    btn(actions,'恢复默认',()=>{apply(defaults);saveStyle()})
+    let stored
+    if (!framed) try { stored=JSON.parse(localStorage.getItem(key)) } catch {}
+    apply(stored)
+  }
   const undo=btn(tools,'撤销',()=>{
     const prev=history.pop()
     if (prev && !commit(blocks.find(b=>b.from===prev.from),prev.source,false)) history.push(prev)
@@ -356,9 +404,13 @@ function t3Editor(markdown, read, host) {
     blocks.push(block)
     wire(box,block)
   }})
+  if (!blocks.length) tools.replaceChildren(status,styleButton)
+  if (host) {
+    host.toolbar.append(tools)
+    host.toolbar.after(panel)
+  } else read.before(tools,panel)
+  readingControls()
   if (blocks.length) {
-    if (host) host.toolbar.append(tools)
-    else read.before(tools)
     document.addEventListener('fullscreenchange',syncFocus)
     syncFocus()
     refresh()

@@ -8,17 +8,19 @@
 
 图中使用虚构数据。[查看这份月报的 Markdown](examples/阅读月报.md) 可以直接看到组件和并排布局的写法。
 
-## 一句话安装到 T3 Code 或 Hermes
+## 一句话安装或升级 Crisp
 
 把下面这句话发给能操作你电脑或服务器的 Agent。T3 Code 可以在对话里直接显示回复和卡片，Hermes 还可以生成独立的 HTML 报告。打开新生成的卡片，拖动边缘调大小，点铅笔改内容，关闭前复制或导出 Markdown。
 
 ```text
-请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 安装 Crisp 编辑版，自动识别我在用的 T3 Code 和 Hermes，启用 T3 整篇渲染和适用的报告功能，先备份原配置，再用离线示例验证编辑和导出。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 安装或升级 Crisp，只配置我在用的入口，先备份现有配置，让 T3 默认渲染整篇回复、Hermes 默认用 Crisp 生成调研报告，并用离线示例验证字号、双图布局、编辑和导出。
 ```
 
-[自动安装与验收](INSTALL.md) · [T3 常规安装](docs/t3.md) · [查看示例行程](examples/周末试用.md)
+[安装与验收](INSTALL.md) · [升级已有安装](INSTALL.md#升级已有安装) · [T3 设置](docs/t3.md) · [按场景选组件](references/components.md#按场景选组件) · [示例行程](examples/周末试用.md)
 
-编辑版请用 `main` 源码。旧版 Release 的安装包和以前生成的 HTML 不包含新版编辑器。T3 需要支持 HTML 工具，独立报告需要已有的 Hermes。两种用法均无需搭建网页聊天服务。
+新回复右上角的「样式」可以调整正文、卡片字号和行距。调研报告中，[连续两组小标题和短图](references/components.md#两张图怎么放)在正文宽度达到 880 像素时自动并排，窄屏按原顺序阅读。
+
+请用 `main` 源码获取这些功能。旧版 Release 保留原有功能，已生成的 HTML 需用原 Markdown 重新渲染。T3 需要支持 HTML 工具，独立报告需要已有的 Hermes。两种用法均无需搭建网页聊天服务。
 
 ## 选一种用法开始
 

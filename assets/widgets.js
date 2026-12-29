@@ -186,14 +186,18 @@ function renderSketchBar(source, container) {
     if (subtitle) head.createSpan({ cls: "sketch-inkplot-sub", text: subtitle });
   }
 
-  const W = 540, H = 214, axisX = 44, axisY = 176;
+  const W = 540, H = 184, axisX = 44, axisY = 176;
   const maxV = Math.max(...items.map((it) => it.value), 1);
   const maxBarH = 124;
   const plotLeft = 60, plotRight = 496;
   const slotW = (plotRight - plotLeft) / items.length;
   const barW = Math.min(50, Math.max(24, slotW * 0.54));
 
-  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` }, wrapper);
+  const plot = wrapper.createDiv({cls:"kb-plot"});
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` }, plot);
+  // HTML captions can wrap at the actual column width without shrinking the type.
+  const labels = plot.createDiv({cls:"kb-labels"});
+  labels.style.marginInline = `${100*plotLeft/W}% ${100*(W-plotRight)/W}%`;
   const defs = svgEl("defs", null, svg);
   const filterId = `cs-barf-${uid}`, dotsId = `cs-bard-${uid}`, hatchId = `cs-barh-${uid}`;
   addWobbleFilter(defs, filterId, 1.65, 11);
@@ -240,8 +244,7 @@ function renderSketchBar(source, container) {
     const vTxt = svgEl("text", { class: "kb-val", x: b.cx.toFixed(1), y: (b.y - 8).toFixed(1), "text-anchor": "middle", "font-size": b.highlight ? "11.5" : "11", "font-weight": b.highlight ? "700" : "640", fill: strokeCss }, colG);
     vTxt.textContent = valStr;
 
-    const lTxt = svgEl("text", { class: b.highlight ? "sk-label-hi" : "sk-label", x: b.cx.toFixed(1), y: "196", "text-anchor": "middle", "font-size": "11" }, colG);
-    lTxt.textContent = b.label;
+    labels.createSpan({cls:b.highlight ? "sk-label-hi" : "sk-label",text:b.label});
   });
 
   // 批注弯箭头

@@ -45,6 +45,10 @@ def original_skill(target):
         "c03d88f7bcceb84feccd22dd4c52c9a679ecca1edcbd246332e3ea83168b047b",
         "c9b7bee904e85babf17de874ef32ea486d968cd62ddbd635dadf23489e740ee7",
         "f238303f97239f393a0f2ca3a96ce82aab09a8d69e4fa127daaee318d4a73c47",
+        "84d7f5b61aaf479a10946c29a51d3f720ff1d8dd71106e5d0ad9bc34453bb45f",
+        "ce8c2045aa8b82fa2bfaa34293a972b5c9d1ce635b693cccca92f1efc66e731d",
+        "2d27116872565f3327de93f192b1b39316fd123f6272b1de27c94702f51aa22d",
+        "63efba844e256aaeff0b26ecdf56e5a29f39217c376de42c40a0857ea89d7591",
     }
 
 

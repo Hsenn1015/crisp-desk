@@ -1,9 +1,9 @@
-# 安装 Crisp 编辑版
+# 安装或升级 Crisp
 
 把下面这句话发给能操作目标电脑或服务器的 Agent。需要 Python 3，以及已经能对话的 T3 Code 或 Hermes。示例使用虚构数据。
 
 ```text
-请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 安装 Crisp 编辑版，自动识别我在用的 T3 Code 和 Hermes，启用 T3 整篇渲染和适用的报告功能，先备份原配置，再用离线示例验证编辑和导出。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 从最新 main 安装或升级 Crisp，只配置我在用的入口，先备份现有配置，让 T3 默认渲染整篇回复、Hermes 默认用 Crisp 生成调研报告，并用离线示例验证字号、双图布局、编辑和导出。
 ```
 
 ## 选择入口
@@ -14,7 +14,7 @@
 - T3 中选择 Hermes Agent（本地命令型 ACP），按第二节。Hermes 在本机或远程主机都可以，安装位置以 T3 服务所在环境为准。
 - 在已有 Hermes 渠道接收独立的可编辑 HTML 报告，按第三节。两种 Hermes 用法可以同时安装。无需部署网页聊天服务或绑定其他人的 NAS。
 
-在新目录获取 `main` 源码，或解压 [main ZIP](https://github.com/Hsenn1015/crisp-desk/archive/refs/heads/main.zip)。以下命令从项目根目录运行。已有这份源码时跳过下载。
+在新目录获取最新 `main` 源码，或解压 [main ZIP](https://github.com/Hsenn1015/crisp-desk/archive/refs/heads/main.zip)。旧版 Release 不包含本次更新。以下命令从项目根目录运行。**已装过的入口先看[升级已有安装](#升级已有安装)**，新入口按下方对应章节安装。
 
 ```sh
 git clone --depth 1 --branch main https://github.com/Hsenn1015/crisp-desk.git
@@ -58,7 +58,34 @@ python3 -B install.py
 hermes skills list
 ```
 
-已有安装先核对并备份，确认要更新时使用 `python3 -B install.py --upgrade`。若检测到同名自定义技能，保留现状并说明冲突。安装器会单独建立临时目录检查投递。确认技能列表中出现 `crisp-desk`。回退时只还原本次备份的技能目录，保留收件箱和原有配置。
+确认技能列表中出现 `crisp-desk`。安装器会在临时目录检查投递，保留 Hermes 的现有配置。希望调研自动使用 Crisp 时，在该实例实际加载的个人指令中补充下面这条规则。已有同等规则就跳过，若旧报告规则冲突，先确认用户要保留的行为。
+
+> 写调研报告时默认使用 crisp-desk，先查 references/components.md 的「按场景选组件」，保留来源和数据口径。用户指定其他格式时按其要求执行。仅在用户要求投递时发送到收件箱。
+
+## 升级已有安装
+
+**T3 普通 Agent 和 Hermes ACP** 使用 `crisp-t3`。安装器遇到同名目录或链接会停止。先在临时目录试装，再对照实际加载的旧目录。以下以 Codex 为例。升级 Hermes ACP 时改用其实际目录，并在安装命令末尾加 `--hermes`。
+
+```sh
+old="$(cd "$HOME/.codex/skills/crisp-t3" && pwd -P)" || exit 1
+stage="$(mktemp -d)" || exit 1
+python3 -B scripts/install_t3.py "$stage"
+python3 -B "$stage/crisp-t3/scripts/render_t3.py" "$stage/crisp-t3/examples/周末试用.md"
+diff -qr "$old" "$stage/crisp-t3"
+```
+
+`diff` 返回 1 表示内容有差异。核对差异后，将旧目录完整备份到技能搜索路径之外。在原位置更新整套文件并保留本地定制。多个入口共享同一目录时只更新一次，保留链接。已接入 ACP 的实例沿用原命令，避免重复套用转接脚本。用原路径重新验收，失败时还原备份。
+
+**独立 Hermes 报告** 使用 `crisp-desk`。在网关账户下确认 `HERMES_HOME`，从最新源码根目录执行下列命令。两种 Hermes 入口都在用时，两个目录都要更新。
+
+```sh
+python3 -B install.py --upgrade
+hermes skills list
+```
+
+安装器只自动升级可识别且未修改的版本，旧版备份路径会打印在终端。遇到自定义版本时先保留原目录、对比差异。回退时只恢复本次备份的技能目录，保留收件箱和配置。
+
+升级后核对第一节或第三节的自动渲染指令，已有规则无需重复添加。新开对话再试用。以前的 HTML 内含旧版脚本，需从原 Markdown 重新生成。
 
 ## 验收与使用
 
@@ -75,4 +102,27 @@ publisher="${HERMES_HOME:-$HOME/.hermes}/skills/crisp-desk/scripts/publish.py"
 demo="$(mktemp -d)" && HERMES_HOME="$demo" python3 -B "$publisher" report < examples/周末试用.md
 ```
 
-打开输出的 HTML，点金额将餐费改成 8100，切成已付，应显示已付合计 22,100。勾选交通卡，试着改时间、拖动尺寸、撤销和保存，检查导出的 Markdown 数据。T3 对话内用「复制 Markdown」，独立页面用「保存 Markdown」或「导出 .md」。刷新前先保存。区分文件已生成、技能已加载和真实 T3 会话已内嵌。不要将安装日志、配置、聊天记录发给第三方。
+**阅读和编辑**　打开输出的 HTML，点右上角「样式」→「大字」，确认正文和卡片同时放大，再点「恢复默认」。勾选交通卡，把两天餐费改成 8100 并标为已付，合计应为 22,100 日元。拖动卡片尺寸再撤销。刷新前用「复制 Markdown」「保存 Markdown」或「导出 .md」保留修改。导出应含交通卡和金额变化，阅读字号不写入 Markdown。
+
+**调研双图**　把下方虚构示例保存到临时目录的 `双图.md`，用同一入口将上面命令中的 `examples/周末试用.md` 换成该文件的绝对路径。独立报告仍使用临时 `HERMES_HOME`。检查两个标题都有蓝色 H2 标记。正文可用宽度达到 880 像素时两组图文并排，缩窄到 390 像素后先看柱状图，再看折线图。两张图可以分别编辑。
+
+````markdown
+## 门店订单最多
+```sketch-bar
+unit: 单
+门店: 66 mint
+网店: 48 blue
+团购: 26 wheat
+```
+
+## 四周订单持续增长
+```sketch-line
+unit: 单
+第1周: 20
+第2周: 32
+第3周: 38
+第4周: 50
+```
+````
+
+更多写法见[按场景选组件](references/components.md#按场景选组件)和[两张图怎么放](references/components.md#两张图怎么放)。验收时分别说明文件是否生成、技能是否加载、真实 T3 会话是否已内嵌。不要将安装日志、配置或聊天记录发给第三方。

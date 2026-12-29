@@ -32,6 +32,20 @@ function render(input) {
       '\n</template><script>window.bad=1</script>\n')
     const guide = fs.readFileSync(path.join(skill,'references/components.md'),'utf8').split('## 交互实验')[0]
     const gallery = render(guide)
+    const bar=['~~~sketch-bar','title: 类别','甲: 10','乙: 30','~~~']
+    const line=['~~~sketch-line','title: 趋势','一月: 7','二月: 9','~~~']
+    const comparison=['## 两种价格',...bar,'## 趋势变化',...line,
+      '## 独立一节',...bar,'中间的解释要保持原位。','## 后续走势',...line,
+      '另一组','## 构成','~~~sketch-waffle','subtitle: 调查样本','unit: %','甲: 70 blue','乙: 30 mint','~~~',
+      '## 指定宽度','~~~sketch-bar','@style: w=260','甲: 10','乙: 30','~~~'].join('\n')
+    const charts=render(comparison)
+    const plain = render('普通回复也能调整字号。')
+    const prose = render(['# Title','## 一段带有 **重点** 的长标题，在窄屏换行后仍要对齐正文',
+      '### Three','#### Four','##### Five','###### Six','==重点== [链接](https://example.org) `==代码==`',
+      'a == b && c == d，a===b===c',
+      '> 第一行','> 第二行','- [x] 完成','---','| A | B |','| - | - |','| 1 | 2 |','| 3 | 4 |',
+      '~~~txt','==原文==','~~~','~~~sketch-table','甲 | 乙','1 | 2','~~~',
+      '~~~sketch-text','@style: w=260','指定宽度','~~~'].join('\n'))
     const kinds = new Set([...guide.matchAll(/^```(sketch-[\w-]+)$/gm)].map(m=>m[1]))
     const errors = []
     for (const width of [320,390,728,1453]) {
@@ -42,18 +56,65 @@ function render(input) {
       await p.route('https://sample.invalid/',r=>r.fulfill({contentType:'text/html',
         body:'<style>body{margin:0}iframe{width:100%;height:1040px;border:0}</style><iframe sandbox="allow-scripts"></iframe>'}))
       await p.goto('https://sample.invalid/')
-      const load = async html=>{
+      const load = async (html,codeBlocks=0)=>{
         const themed = html.replace('<head>','<head><style id="t3-theme">html{padding:8px}</style>')
         await p.locator('iframe').evaluate((e,src)=>e.srcdoc=src,themed)
         const f = p.frameLocator('iframe')
-        await f.locator('#read .widget').first().waitFor()
-        assert.equal(await f.locator('pre,.cs-chart-error').count(),0)
+        await f.locator('#read > :first-child').waitFor()
+        assert.equal(await f.locator('pre').count(),codeBlocks)
+        assert.equal(await f.locator('.cs-chart-error').count(),0)
         assert.equal(await f.locator('html').evaluate(el=>el.scrollWidth),width)
         assert.deepEqual(await f.locator('#read').evaluate(el=>[el.offsetLeft,el.offsetWidth]),[0,width])
         return f
       }
-      const f = await load(trip)
       const press = async locator=>width<600?locator.tap():locator.click()
+      const simple=await load(plain)
+      const styleButton=simple.getByRole('button',{name:'样式',exact:true})
+      await press(styleButton)
+      assert.equal(await simple.getByRole('slider').count(),2)
+      assert.equal(await simple.getByRole('button',{name:'编辑'}).count(),0)
+      await press(simple.getByRole('button',{name:'大字',exact:true}))
+      assert.equal(await simple.locator('#read p').evaluate(e=>getComputedStyle(e).fontSize),'20px')
+      const text = await load(prose,1)
+      const sizes=()=>text.locator('#read').evaluate(root=>{
+        const style=s=>getComputedStyle(root.querySelector(s))
+        return [style('p').fontSize,style('.cs-table-card td').fontSize,style('p').lineHeight]
+      })
+      assert.deepEqual(await sizes(),['17px','16px','28.9px'])
+      await press(styleButton)
+      await text.getByRole('slider',{name:'正文字号'}).fill('22')
+      await text.getByRole('slider',{name:'卡片字号'}).fill('19')
+      await text.getByRole('slider',{name:'行距'}).fill('2')
+      assert.deepEqual(await sizes(),['22px','19px','44px'])
+      assert.equal(await text.locator('html').evaluate(e=>e.scrollWidth),width)
+      await press(text.getByRole('button',{name:'恢复默认'}))
+      assert.deepEqual(await sizes(),['17px','16px','28.9px'])
+      await text.getByRole('slider',{name:'行距'}).press('Escape')
+      assert.equal(await styleButton.getAttribute('aria-expanded'),'false')
+      for (const colorScheme of ['dark','light']) {
+        await p.emulateMedia({colorScheme})
+        await text.locator('body.theme-'+colorScheme).waitFor()
+        const styles=await text.locator('#read').evaluate(root=>{
+          const style=(selector,pseudo)=>getComputedStyle(root.querySelector(selector),pseudo)
+          const heading=style('h2','::before')
+          const missing=['h1','h3','h4','h5','h6','pre','a'].filter(s=>
+            style(s,s==='h1'||s==='a'?'::after':'::before').content==='none')
+          return {badge:heading.content,background:heading.backgroundColor,ink:style('h2').color,missing,
+            zebra:style('tbody tr:first-child td').backgroundColor!==style('tbody tr:last-child td').backgroundColor}
+        })
+        const dark=colorScheme==='dark'
+        assert.deepEqual(styles,{badge:'"H2"',background:dark?'rgb(127, 166, 212)':'rgb(82, 126, 174)',
+          ink:dark?'rgb(226, 232, 240)':'rgb(38, 52, 71)',missing:[],zebra:true})
+      }
+      assert.equal(await text.locator('blockquote').count(),1)
+      assert.match(await text.locator('#read').innerText(),/a == b && c == d，a===b===c/)
+      assert.equal(await text.locator('mark').innerText(),'重点')
+      assert.equal(await text.locator('p code').innerText(),'==代码==')
+      assert.equal(await text.locator('pre code').innerText(),'==原文==')
+      assert.equal(await text.locator('li input:checked').count(),1)
+      assert.equal(await text.locator('[data-kind="sketch-table"]').evaluate(e=>e.offsetWidth),width)
+      assert.equal(await text.locator('[data-kind="sketch-text"]').evaluate(e=>e.offsetWidth),260)
+      const f = await load(trip)
       await press(f.getByRole('button',{name:'周日'}))
       assert.match(await f.locator('.day-panel.is-current').innerText(),/竹林/)
       await press(f.getByRole('checkbox',{name:'交通卡'}))
@@ -68,8 +129,12 @@ function render(input) {
       const cost=f.locator('.t3-cost')
       await cost.fill('8100')
       await cost.press('Enter')
+      await press(styleButton)
+      await press(f.getByRole('button',{name:'大字',exact:true}))
       assert.match(await f.locator('.trip-foot').innerText(),/已付 22,100/)
       assert.match(await f.locator('.trip-stat').innerText(),/2 \/ 5/)
+      await press(f.getByRole('button',{name:'恢复默认'}))
+      await press(styleButton)
       const button=name=>f.getByRole('button',{name,exact:true})
       await press(button('编辑'))
       const timeline=f.locator('.day-panel.is-current [data-block]')
@@ -120,6 +185,32 @@ function render(input) {
       }
       await p.emulateMedia({colorScheme:'dark'})
       await f.locator('body.theme-dark').waitFor()
+      const pair=await load(charts)
+      const positions=()=>pair.locator('#read .widget').evaluateAll(items=>items.map(e=>{
+        const {x,y,width}=e.getBoundingClientRect()
+        return {x,y,width}
+      }))
+      const initial=await positions()
+      const [first,second,third,fourth,share,fixed]=initial
+      assert.equal(await pair.locator('.sketch-waffle .sketch-inkplot-sub').innerText(),'调查样本')
+      assert.ok(share.y<fixed.y && fixed.width===260)
+      if (width===1453) {
+        assert.equal(first.y,second.y)
+        assert.ok(second.x>first.x+first.width && second.x+second.width===width)
+        await press(button('编辑'))
+        await press(pair.locator('.t3-pencil').first())
+        await pair.locator('.t3-editor').getByLabel('数值').first().fill('15')
+        await press(button('应用'))
+        await press(button('复制 Markdown'))
+        assert.equal(await pair.locator('#t3-copy textarea').inputValue(),comparison.replace('甲: 10','甲: 15'))
+        await press(button('关闭'))
+        await press(button('撤销'))
+        assert.deepEqual(await positions(),initial)
+      } else {
+        assert.ok(first.y<second.y && first.x===second.x)
+      }
+      assert.ok(third.y<fourth.y && third.x===fourth.x)
+      assert.equal(await pair.locator('h2').first().evaluate(h=>getComputedStyle(h,'::before').content),'"H2"')
       const report = await load(reading)
       await report.locator('[data-kind="sketch-ticket"]').waitFor()
       assert.equal(await report.locator('body').evaluate(()=>window.bad),undefined)
@@ -139,6 +230,10 @@ function render(input) {
     const file=path.join(tmp,'test.html')
     fs.writeFileSync(file,render(md))
     await standalone.goto(require('node:url').pathToFileURL(file).href)
+    await standalone.getByRole('button',{name:'样式',exact:true}).click()
+    await standalone.getByRole('button',{name:'大字',exact:true}).click()
+    await standalone.reload()
+    assert.equal(await standalone.locator('#read').evaluate(n=>getComputedStyle(n).fontSize),'20px')
     await standalone.getByRole('checkbox',{name:'排队'}).first().click()
     assert.equal(await standalone.locator('.desk-task input:checked').count(),1)
     await standalone.getByText('编辑',{exact:true}).click()
@@ -163,7 +258,7 @@ function render(input) {
     assert.equal(await standalone.locator('pre,.cs-chart-error').count(),0)
     await standalone.close()
     assert.deepEqual(errors,[])
-    assert.equal(fs.readdirSync(tmp).length,7)
+    assert.equal(fs.readdirSync(tmp).length,10)
     console.log('Crisp T3: 320/390/728/1453, responsive cards, edits, sandbox copy, dark mode and Markdown round trip passed.')
   } finally {
     await browser.close()
