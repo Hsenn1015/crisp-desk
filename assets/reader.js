@@ -284,7 +284,7 @@ function reportSections(root) {
   root.classList.remove('cs-report')
   const titles=root.querySelectorAll(':scope > h1')
   const sections=root.querySelectorAll(':scope > h2, :scope > .chart-pair > h2')
-  if (titles.length!==1 || titles[0]!==root.firstElementChild || sections.length<3 ||
+  if (titles.length!==1 || titles[0]!==root.querySelector(':scope > :not(.author)') || sections.length<3 ||
       !root.querySelector('.cs-data-chart, .cs-table-card, .cs-metrics')) return
   root.classList.add('cs-report')
   const intro=titles[0].nextElementSibling

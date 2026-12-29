@@ -28,6 +28,8 @@ ORIGINALS = {
     "4fb8fa104c431ed1a3e914b183b5a401555dacce72f92afbc2c44a0707ed61c2",  # report typography ACP
     "8ad9e60806f024a8123cd9753377fcebf7dc408312e75d4f48f7ca82f69c07ee",  # responsive type scale
     "63f0d6b3a4dd3f35218cf1b6ed652eb01c4a91647fbd0568738a3f35702fa860",  # responsive type scale ACP
+    "00a55051a38bc7128ceac21a78fef3c595985be7f6097b60b53b1b8fdbb40684",  # Hermes author
+    "c4d14c15542a522595923a715e8794fc559585e4c1a1f47a5b100c3e96f66ff2",  # Hermes author ACP
 }
 
 

@@ -45,6 +45,9 @@ writeFileSync(report,execFileSync('python3',['-B','-c','from scripts.publish imp
   assert.deepEqual(fallback.map(t=>t.slice(0,60)),[])
   await count('.mermaid svg',2)
   await count('#read .cs-data-chart',16)
+  await count('#read.cs-report > .author ~ h1',1)
+  await count('#read > .cs-jump',1)
+  await count('#t3-reading button[aria-pressed=true]',1)
   for(const item of data.items)if(!item.lang.startsWith('mermaid-'))assert.ok(await p.locator('[data-kind="'+item.lang+'"]').count(),item.lang)
   for(const w of [1180,740,430,375,320]){
     await check(w)
