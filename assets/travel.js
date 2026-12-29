@@ -204,6 +204,8 @@ function renderTravel(name, source, box) {
       tint(row,category.color)
       add(row,'entry',cells[0]).title=cat
       const amount=add(row,'amount',symbol+money(value))
+      // Preserve source coordinates and the unconverted value for inline editors.
+      amount.cost = {index, value:match[1], currency}
       if (currency!==base) add(amount,'original',money(cents)+' '+currency)
       const status=row.createEl('button',{attr:{type:'button','aria-label':cells[0]+' 已付',title:'切换预估与已付，仅更新记录'}})
       const paint=()=>{

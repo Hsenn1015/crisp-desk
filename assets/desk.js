@@ -16,23 +16,36 @@ function label(node,m) {
   node.createEl('time',{text:time.format(date),attr:{datetime:m.date,title:date.toLocaleString()}})
 }
 let current = 0
+let disposeEditor
 function read(index, raw=false) {
+  const page = el('read')
+  const editor=page.querySelector('.t3-editor')
+  if (editor) {
+    editor.querySelector('.t3-error').textContent='请先应用或取消当前编辑。'
+    editor.scrollIntoView({block:'nearest'})
+    return
+  }
+  disposeEditor?.()
+  disposeEditor=null
   current = index
   const m = messages[index]
-  const page = el('read')
+  const state=m.editor ??= {edits:{},history:[],display:m.body}
   page.empty()
+  page.classList.remove('t3-editing')
   desk.classList.remove('list')
   el('letters').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===index))
   el('card').setAttribute('aria-pressed',!raw)
   el('source').setAttribute('aria-pressed',raw)
   document.title = title(m)+' · Crisp Desk'
-  label(page.createDiv({cls:'author'}),m)
-  if(raw) page.createEl('pre',{text:m.body})
-  else renderMessage(m.body,page)
+  const toolbar=page.createDiv({cls:'author'})
+  label(toolbar,m)
+  if(raw) page.createEl('pre',{text:state.display})
+  else disposeEditor=t3Editor(m.body,page,{state,toolbar,download:el('download')})
   el('sheet').scrollTop=0
 }
 function setDark(on) {
-  document.body.className = on ? 'theme-dark' : 'theme-light'
+  document.body.classList.toggle('theme-dark',on)
+  document.body.classList.toggle('theme-light',!on)
   el('theme').setAttribute('aria-pressed',on)
 }
 desk.classList.toggle('solo',!inbox)
@@ -40,14 +53,15 @@ desk.classList.toggle('narrow',narrow.matches)
 narrow.addEventListener('change',()=>desk.classList.toggle('narrow',narrow.matches))
 setDark(matchMedia('(prefers-color-scheme: dark)').matches)
 el('theme').onclick=()=>setDark(!document.body.classList.contains('theme-dark'))
-el('back').onclick=()=>desk.classList.add('list')
+el('back').onclick=()=>el('download').disabled?read(current):desk.classList.add('list')
 el('card').onclick=()=>read(current)
 el('source').onclick=()=>read(current,true)
 el('download').onclick=()=>{
   const m = messages[current]
   const a = document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([m.body],{type:'text/markdown;charset=utf-8'}))
-  a.download='Hermes-'+title(m).replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,48)+'.md'
+  const text=m.editor.display
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}))
+  a.download='Hermes-'+title(m).replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,48)+(text===m.body?'':'-编辑版')+'.md'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }

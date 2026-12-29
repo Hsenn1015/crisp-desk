@@ -8,24 +8,26 @@
 
 图中使用虚构数据。[查看这份月报的 Markdown](examples/阅读月报.md) 可以直接看到组件和并排布局的写法。
 
-## 在 T3 Code 里一句话安装
+## 一句话安装到 T3 Code 或 Hermes
 
-把下面这句话发给你在 T3 Code 里常用的 Agent。装好后，普通问答、代码和交互卡片都能在对话里整篇排版，宽度跟随 T3 设置。只需 Python 3 和 T3 的 HTML 工具，无需部署 Hermes。
+把下面这句话发给能操作你电脑或服务器的 Agent。T3 Code 可以在对话里直接显示回复和卡片，Hermes 还可以生成独立的 HTML 报告。打开新生成的卡片，拖动边缘调大小，点铅笔改内容，关闭前复制或导出 Markdown。
 
 ```text
-请按 https://github.com/Hsenn1015/crisp-desk/blob/main/docs/t3.md 给我当前在 T3 Code 里用的 Agent 安装 Crisp T3，保留已有配置，启用整篇回复自动渲染，并用示例验证。
+请按 https://github.com/Hsenn1015/crisp-desk/blob/main/INSTALL.md 安装 Crisp 编辑版，自动识别我在用的 T3 Code 和 Hermes，启用 T3 整篇渲染和适用的报告功能，先备份原配置，再用离线示例验证编辑和导出。
 ```
 
-[安装步骤、效果验证与卸载](docs/t3.md) · [查看示例行程](examples/周末试用.md)
+[自动安装与验收](INSTALL.md) · [T3 常规安装](docs/t3.md) · [查看示例行程](examples/周末试用.md)
+
+编辑版请用 `main` 源码。旧版 Release 的安装包和以前生成的 HTML 不包含新版编辑器。T3 需要支持 HTML 工具，独立报告需要已有的 Hermes。两种用法均无需搭建网页聊天服务。
 
 ## 选一种用法开始
 
 | 想做什么 | 需要准备 | 去哪里操作 |
 | --- | --- | --- |
 | 先看全部组件 | 浏览器 | 在[下载页](https://github.com/Hsenn1015/crisp-desk/releases/latest)下载 `Crisp-Desk-Gallery.html`，保存后用浏览器打开，试试「手机宽度」和「源码」 |
-| 让 T3 Code 自动排版回复 | Python 3 和支持 HTML 工具的 T3 会话 | [把安装提示发给当前 Agent](docs/t3.md) |
+| 让 T3 Code 自动排版回复 | Python 3 和支持 HTML 工具的 T3 会话 | [按当前 Agent 安装，含 Hermes ACP](INSTALL.md) |
 | 用手机和电脑与 Hermes 聊天 | 运行 Hermes 的 Linux 主机、Python 3.11+、用户级 systemd | 用完整源码，按[安装和配对指南](chat/README.md)启动网关渠道与网页服务 |
-| 在原来的 Hermes 会话收报告 | 已能对话的 Hermes、Python 3 | 在网关主机下载 `Crisp-Desk.pyz`，按[技能安装步骤](docs/组件与投递.md#给-hermes-安装技能)执行 |
+| 在原来的 Hermes 会话收报告 | 已能对话的 Hermes、Python 3 | 在网关主机用 [main 源码安装报告技能](docs/组件与投递.md#给-hermes-安装技能) |
 | 让其他 Agent 生成同样的卡片报告 | Python 3、UTF-8 Markdown | 把正文交给[投递脚本](docs/组件与投递.md#从命令行或其他-agent-投递) |
 | 只在 Obsidian 中写卡片 | Obsidian 1.5.0+ | 直接安装 [Crisp Sketch Charts 插件和主题](https://github.com/Hsenn1015/obsidian-crisp-sketch)，无需部署聊天服务 |
 
@@ -93,6 +95,12 @@ HERMES_HOME="$(mktemp -d)" python3 scripts/publish.py report < examples/阅读�
 2. [网关渠道插件](chat/crispdesk/adapter.py)通过同一 Linux 账户的 Unix 套接字接收请求，交给 Hermes 处理。模型、记忆与工具权限来自该实例。模型请求按 Hermes 配置发往对应服务。
 3. Hermes 根据[渠道提示](chat/crispdesk/instructions.py)和[技能](SKILL.md)返回 Markdown。[阅读器](assets/reader.js)把代码块转换成卡片。编辑和保存的交互进度与原文分开存放。
 4. 单独的[投递脚本](scripts/publish.py)生成附件或收件箱内容，独立于聊天数据库。网页聊天无需通过 SSH 同步消息。
+
+### 编辑 Hermes 的离线报告
+
+用浏览器打开新生成的 HTML 附件或重新同步的离线收件箱。悬停卡片或点「编辑」，拖动边缘调尺寸，点铅笔修改字段、源码和外观。预览后点「应用」。预算金额、支付状态和清单也可以直接点。点「撤销」可逐步回退。
+
+「Markdown」显示当前编辑版。切换视图或信件时，每封信的修改分别保留在当前页面。**刷新或关闭前请点「导出 .md」**，离线编辑不会改写 NAS 上的原始消息。T3 内嵌回复用「复制 Markdown」带回修改，详见[编辑和保存](docs/t3.md#保存为-markdown)。
 
 ## 继续了解
 

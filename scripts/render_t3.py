@@ -11,6 +11,14 @@ from publish import reader_assets
 
 def render(markdown):
     css, js = reader_assets()
+    eol = "crlf" if "\r\n" in markdown else "lf"
+
+    def asset(name):
+        return Path(__file__).with_name(name).read_text(encoding="utf-8")
+
+    css += "\n" + asset("t3_editor.css")
+    if re.search(r"^\s*(?:`{3,}|~{3,})\s*(?:sketch-|mermaid)", markdown, re.M):
+        js += "\n" + asset("t3_fields.js") + "\n" + asset("t3_editor.js")
     # T3 sizes the frame to content and rejects viewport-height units even
     # in inactive rules (inbox shell, photo viewer and diagrams).
     css = re.sub(r"(?:max-)?height:\s*[^;{}]*\d(?:d?vh)\b[^;{}]*;?", "", css)
@@ -29,7 +37,7 @@ body {{background:transparent}}
 </style></head>
 <body>
 <article id="read" class="markdown-rendered"></article>
-<template id="source">{html.escape(markdown, quote=False)}</template>
+<template id="source" data-eol="{eol}">{html.escape(markdown, quote=False)}</template>
 <script>
 {js}
 const compact = matchMedia('(max-width:610px)')
@@ -37,14 +45,18 @@ const prefersDark = matchMedia('(prefers-color-scheme:dark)')
 function syncAppearance() {{
   const scheme = getComputedStyle(document.documentElement).colorScheme
   const dark = scheme === 'dark' || (scheme !== 'light' && prefersDark.matches)
-  document.body.className = (dark ? 'theme-dark' : 'theme-light') + (compact.matches ? ' narrow' : '')
+  document.body.classList.toggle('theme-dark', dark)
+  document.body.classList.toggle('theme-light', !dark)
+  document.body.classList.toggle('narrow', compact.matches)
 }}
 syncAppearance()
 compact.addEventListener('change', syncAppearance)
 prefersDark.addEventListener('change', syncAppearance)
 const theme = document.getElementById('t3-theme')
 if (theme) new MutationObserver(syncAppearance).observe(theme, {{childList:true, subtree:true, characterData:true}})
-renderMessage(el('source').content.textContent, el('read'))
+const messageText = el('source').content.textContent
+if (typeof t3Editor === 'function') t3Editor(messageText, el('read'))
+else renderMessage(messageText, el('read'))
 </script></body></html>"""
 
 
@@ -52,7 +64,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("markdown", type=Path, nargs="?", help="UTF-8 Markdown file (default stdin)")
     args = parser.parse_args()
-    body = args.markdown.read_text(encoding="utf-8") if args.markdown else sys.stdin.buffer.read().decode()
+    body = (args.markdown.read_bytes() if args.markdown else sys.stdin.buffer.read()).decode("utf-8")
     if not body.strip() or "\0" in body:
         parser.error("需要非空的 UTF-8 Markdown")
     page = render(body)

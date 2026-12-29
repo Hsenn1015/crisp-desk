@@ -12,8 +12,9 @@ PRIOR_FILES = ["SKILL.md", "scripts/publish.py", "assets/theme.css", "assets/wid
          "assets/reader.js", "assets/desk.js", "assets/desk.html",
          "assets/travel.css", "assets/travel.js", "assets/charts.css", "assets/charts.js",
          "assets/blocks.css", "assets/blocks.js", "references/travel.md", "references/research.md"]
-FILES = PRIOR_FILES + ["assets/" + name + ext for name in ("cards", "plots", "canvas", "diagrams")
+READER_FILES = PRIOR_FILES + ["assets/" + name + ext for name in ("cards", "plots", "canvas", "diagrams")
                        for ext in (".css", ".js")] + ["references/components.md"]
+FILES = READER_FILES + ["scripts/t3_editor.css", "scripts/t3_fields.js", "scripts/t3_editor.js"]
 
 
 def original_skill(target):
@@ -25,7 +26,7 @@ def original_skill(target):
     if any(p.is_symlink() for p in items):
         return False
     names = sorted(p.relative_to(target).as_posix() for p in items if p.is_file())
-    if names not in (sorted(PRIOR_FILES[:7]), sorted(PRIOR_FILES), sorted(FILES)):
+    if names not in (sorted(PRIOR_FILES[:7]), sorted(PRIOR_FILES), sorted(READER_FILES), sorted(FILES)):
         return False
     for name in names:
         checksum.update(name.encode() + b"\0" + (target/name).read_bytes() + b"\0")
@@ -43,6 +44,7 @@ def original_skill(target):
         "1d1350d11975bd221ac758a4c85f1b097a65a42b18a1c1b3058bcf7653d99f99",
         "c03d88f7bcceb84feccd22dd4c52c9a679ecca1edcbd246332e3ea83168b047b",
         "c9b7bee904e85babf17de874ef32ea486d968cd62ddbd635dadf23489e740ee7",
+        "f238303f97239f393a0f2ca3a96ce82aab09a8d69e4fa127daaee318d4a73c47",
     }
 
 
@@ -58,9 +60,10 @@ def check_delivery(package):
                 input=body.encode(), env=dict(os.environ, HERMES_HOME=sandbox))
             attachment = result.decode().strip()
             files = list((Path(sandbox) / "crisp-desk/messages").glob("*-" + kind + ".md"))
-            if (not attachment.startswith("MEDIA:") or len(files) != 1 or
-                    files[0].read_bytes() != body.encode() or
-                    check not in Path(attachment[6:]).read_text(encoding="utf-8")):
+            if not attachment.startswith("MEDIA:") or len(files) != 1 or files[0].read_bytes() != body.encode():
+                raise SystemExit("试投递未通过，停止安装")
+            page = Path(attachment[6:]).read_text(encoding="utf-8")
+            if not all(marker in page for marker in (check, "function t3Editor(", "function t3Fields(")):
                 raise SystemExit("试投递未通过，停止安装")
         print("短回复和报告均已通过隔离投递测试")
 

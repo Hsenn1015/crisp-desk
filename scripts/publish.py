@@ -30,7 +30,10 @@ def page(messages, inbox=False):
     if not inbox and len(messages) != 1:
         raise ValueError("附件仅允许一条消息")
     style, reader = reader_assets()
-    script = reader + "\n" + (ASSETS / "desk.js").read_text(encoding="utf-8")
+    # Only offline pages use the local editor. The chat service saves edits via its own API.
+    style += "\n" + Path(__file__).with_name("t3_editor.css").read_text(encoding="utf-8")
+    scripts = [Path(__file__).with_name("t3_fields.js"), Path(__file__).with_name("t3_editor.js"), ASSETS / "desk.js"]
+    script = reader + "\n" + "\n".join(path.read_text(encoding="utf-8") for path in scripts)
     values = {
         "STYLE": style,
         "SCRIPT": script,
