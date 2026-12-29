@@ -264,7 +264,7 @@ function renderMessage(markdown, container, {edits,onBlock}={}) {
 
 // Move the existing nodes so both charts keep their own edits and source lines.
 function groupChartPairs(container) {
-  const chart=node=>['sketch-bar','sketch-line','sketch-waffle'].includes(node?.dataset.kind) || !!dataChartFields(node?.dataset.kind)
+  const chart=node=>['sketch-bar','sketch-line','sketch-waffle'].includes(node?.dataset.kind) || (!!dataChartFields(node?.dataset.kind) && !node.querySelector('.cs-engineering'))
   for (const title of container.querySelectorAll(':scope > :is(h2,h3,h4)')) {
     const left=title.nextElementSibling, next=left?.nextElementSibling, right=next?.nextElementSibling
     if (next?.tagName!==title.tagName || !chart(left)) continue

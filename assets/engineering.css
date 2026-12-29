@@ -1,0 +1,10 @@
+.widget:has(>.cs-engineering){--cs-host-width:100%}
+.cs-engineering svg{max-width:none;min-width:calc(.71 * var(--cs-plot-width))}
+@container (min-width:640px) and (max-width:800px){
+  .cs-engineering svg text:is([font-size="13"],[font-size="14"]){font-size:15.5px}
+}
+@container (max-width:639px){.cs-engineering svg{min-width:calc(.9 * var(--cs-plot-width))}}
+.cs-engineering .cs-data-key:empty{display:none}
+.cs-engineering .cs-data-scroll{scrollbar-width:thin}
+.cs-engineering g[tabindex]:is(:hover,:focus){opacity:1}
+@media print{.cs-engineering svg{min-width:0!important}}

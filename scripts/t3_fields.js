@@ -3,6 +3,7 @@ function t3Fields(root,name,source,change) {
   const lines=source.split('\n')
   if (!name.startsWith('sketch-') || source.length>8000 || lines.length>100) return false
   const labels={
+    zones:'预警与过载 QPS',sla:'P99 上限 (ms)',window:'影响时段',mode:'输入模式',
     title:'标题',subtitle:'副标题',sub:'副标题',body:'正文',text:'文字',desc:'描述',quote:'摘录',author:'作者',
     color:'颜色',style:'样式',type:'类型',tag:'标签',badge:'徽章',status:'状态',meta:'信息',open:'默认展开',
     unit:'单位',suffix:'单位',prefix:'前缀',cols:'列数',series:'系列',max:'上限',data:'数据',labels:'标签',
@@ -15,6 +16,10 @@ function t3Fields(root,name,source,change) {
   const transit={from:hotel?'入住':'出发',to:hotel?'退房':'到达',duration:hotel?'晚数':'时长',
     'from-sub':hotel?'入住详情':'出发详情','to-sub':hotel?'退房详情':'到达详情'}
   function chartColumns(kind) {
+    if (isEngineeringChart(kind,source)) {
+      const [label,...names]=engineeringCharts[kind].slice(1)
+      return {label,names,labels:[],engineering:true}
+    }
     const names=dataChartFields(kind)
     if (!names) return
     const values=names.map(()=>'([^,，\\s]+)').join('\\s*[,，]\\s*')
@@ -29,17 +34,18 @@ function t3Fields(root,name,source,change) {
 
     function row(match,...titles) {
       if (!match) return
-      const chart=columns && titles[0]==='名称'
+      const event=columns?.engineering && titles[0]==='事件时刻'
+      const chart=columns && (titles[0]===(columns.label||'名称') || event)
       const group=root.createDiv({cls:chart?'t3-frow t3-chart-row':'t3-frow'})
       const edits=[]
       titles.forEach((title,j)=>{
         if (!title || !match.indices[j+1]) return
         const [start,end]=match.indices[j+1], value=match[j+1]
         const check=j===0 && (title==='已付' || title==='已带')
-        const numeric=chart ? j>0 : /^(?:数值|金额|预算)/.test(title)
+        const numeric=chart ? !event && j>0 && !['状态','原始样本'].includes(title) : /^(?:数值|金额|预算)/.test(title)
         const label=group.createEl('label',{cls:check?'t3-fcheck':numeric?'t3-fnum':''})
         const span=label.createSpan({text:title})
-        if (chart && j) columns.labels.push([span,j-1])
+        if (chart && j && !event) columns.labels.push([span,j-1])
         const input=label.createEl('input')
         if (check) {
           input.type='checkbox'
@@ -76,6 +82,16 @@ function t3Fields(root,name,source,change) {
       if (cost) row(cost,'已付','项目',cost[4]?'金额 · '+cost[4]:'金额')
       continue
     }
+    if (columns?.engineering && line.includes('|')) {
+      const event=line.match(/^\s*event\s*[:：]\s*([^|]+?)\s*\|\s*([^|]+?)\s*$/id)
+      if (event) row(event,'事件时刻','事件名称')
+      else {
+        const fields=[columns.label,...columns.names]
+        const pattern=fields.map(()=>'\\s*([^|]+?)\\s*').join('\\|')
+        row(line.match(new RegExp('^'+pattern+'$','d')),...fields)
+      }
+      continue
+    }
     const pair=line.match(/^\s*([^:：|]+?)\s*[:：]\s*(.*?)\s*$/d)
     const key=pair?.[1].toLowerCase()
     if (pair && columns) {
@@ -90,7 +106,7 @@ function t3Fields(root,name,source,change) {
         rename(pair[2])
         row(pair,null,'系列').oninput=e=>rename(e.target.value)
         continue
-      } else if (!/^(title|标题|subtitle|副标题|unit|单位)$/.test(key)) {
+      } else if (!columns.engineering && !/^(title|标题|subtitle|副标题|unit|单位)$/.test(key)) {
         const data=line.match(columns.pattern)
         if (data) { row(data,'名称',...columns.names); continue }
       }

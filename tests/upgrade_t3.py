@@ -24,6 +24,8 @@ def check(home):
             assert result.returncode == 0 and result.stdout.strip() == str(target), result
 
     run("--upgrade")
+    assert (target / "examples/工程复盘.md").is_file()
+    assert "工程场景选图" in (target / "SKILL.md").read_text(encoding="utf-8")
     original = install_t3.fingerprint(target)
     assert original in install_t3.ORIGINALS and not bridge.exists()
     run(rejected=True)

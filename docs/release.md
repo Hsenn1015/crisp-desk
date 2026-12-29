@@ -2,7 +2,7 @@
 
 | 下载哪个文件 | 拿到后怎么用 |
 | --- | --- |
-| `Crisp-Desk-Gallery.html` | 下载到本地后用浏览器打开。离线体验 53 种组件，包括 12 种 Crisp 数据图表、39 种 Sketch 组件和 2 种 Mermaid 图，支持查看源码与手机宽度 |
+| `Crisp-Desk-Gallery.html` | 下载到本地后用浏览器打开。离线体验 57 种组件，包括 4 种工程与汇报图表、12 种 Crisp 数据图表、39 种 Sketch 组件和 2 种 Mermaid 图，支持查看源码与手机宽度 |
 | `Crisp-Desk.pyz` | 在已配置 Hermes 的网关账户下运行 `python3 Crisp-Desk.pyz`，为已有渠道安装报告技能 |
 | `Source code (zip)` | 部署完整聊天服务。解压后在 Linux 主机上阅读 `chat/README.md`，使用 Python 3.11+ 和用户级 systemd |
 | `SHA256SUMS.txt` | 用 `shasum -a 256 -c SHA256SUMS.txt` 或 `sha256sum -c SHA256SUMS.txt` 核对前两个文件 |

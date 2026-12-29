@@ -28,14 +28,14 @@
 
 | 想做什么 | 需要准备 | 去哪里操作 |
 | --- | --- | --- |
-| 预览 53 种组件 | Python 3 和浏览器 | 在最新 main 源码根目录运行 `python3 -B tests/gallery.py`，打开输出路径，选择「数据图表」试用新图，切换手机宽度或查看源码 |
+| 预览 57 种组件 | Python 3 和浏览器 | 在最新 main 源码根目录运行 `python3 -B tests/gallery.py`，打开输出路径，选择「数据图表」试用新图，切换手机宽度或查看源码 |
 | 让 T3 Code 自动排版回复 | Python 3 和支持 HTML 工具的 T3 会话 | [按当前 Agent 安装，含 Hermes ACP](INSTALL.md) |
 | 用手机和电脑与 Hermes 聊天 | 运行 Hermes 的 Linux 主机、Python 3.11+、用户级 systemd | 用完整源码，按[安装和配对指南](chat/README.md)启动网关渠道与网页服务 |
 | 在原来的 Hermes 会话收报告 | 已能对话的 Hermes、Python 3 | 在网关主机用 [main 源码安装报告技能](docs/组件与投递.md#给-hermes-安装技能) |
 | 让其他 Agent 生成同样的卡片报告 | Python 3、UTF-8 Markdown | 把正文交给[投递脚本](docs/组件与投递.md#从命令行或其他-agent-投递) |
 | 只在 Obsidian 中写卡片 | Obsidian 1.5.0+ | 直接安装 [Crisp Sketch Charts 插件和主题](https://github.com/Hsenn1015/obsidian-crisp-sketch)，无需部署聊天服务 |
 
-Crisp Desk、T3 和 Hermes 报告可使用 **53 种组件**。其中 39 种 Sketch 组件和 2 种 Mermaid 图解可与 Obsidian 对照，另有 12 种由 Crisp 渲染的[数据图表](references/components.md#12-种数据图表怎么选)。原版 Obsidian 插件直接阅读时建议用前 41 种或附 SVG。双向聊天目前接入 Hermes。其他 Agent 可以输出独立报告或投递到收件箱。
+Crisp Desk、T3 和 Hermes 报告可使用 **57 种组件**。其中 39 种 Sketch 组件和 2 种 Mermaid 图解可与 Obsidian 对照，另有 12 种[数据图表](references/components.md#12-种数据图表怎么选)和 4 种[工程与汇报图表](references/components.md#工程评审和复盘怎么选图)。原版 Obsidian 插件直接阅读时建议用前 41 种或附 SVG。双向聊天目前接入 Hermes。其他 Agent 可以输出独立报告或投递到收件箱。
 
 ## 选一张图
 
@@ -45,8 +45,11 @@ Crisp Desk、T3 和 Hermes 报告可使用 **53 种组件**。其中 39 种 Sket
 | 哪个组进步最多，实际与目标差多少 | 分组柱状图、哑铃图、子弹图 |
 | 订单来自哪里，哪个阶段流失最多 | 环形图、矩形树图、转化漏斗图 |
 | 期末如何计算，变量有何关系，耗时如何分布 | 瀑布图、气泡图、箱线图 |
+| 架构评审中哪段调用最慢，哪个版本尾延迟较高 | 请求链路图、原始样本箱线图 |
+| 多大负载下首次超标，回滚后哪些指标恢复了 | 压测曲线、事故复盘图 |
+| 季度增量来自哪里，环比多少 | 堆叠柱线组合图 |
 
-[选图和字段顺序](references/components.md#12-种数据图表怎么选) · [12 个可复制示例](references/components.md#双线趋势图--sketch-dual-line) · [带来源和五数概括的调研示例](references/research.md)
+[选图和字段顺序](references/components.md#12-种数据图表怎么选) · [工程复盘范例](examples/工程复盘.md) · [16 个可复制示例](references/components.md#双线趋势图--sketch-dual-line) · [带来源和五数概括的调研示例](references/research.md)
 
 ## 获取源码并离线试用
 

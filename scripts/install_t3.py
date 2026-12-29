@@ -18,6 +18,8 @@ ORIGINALS = {
     "a274d5ec7f7913e1f8752e99f8b832b31a6a7da0659a48768c6a22072a55eb46",  # c05f98c ACP
     "ae141939f285ebe0e6f80fc4048e868412b9929521447f652bdbebc0a227a432",  # 53 components
     "6b00bb7c658692334057a067891d9d6d08f6b2c9cd7998bc114906681bf87131",  # 53 components ACP
+    "41a4162bfab70d6bb87f7f6709981261760e6c2156089603e6631d602fbd7b31",  # 57 components
+    "d9b848b4c450c131b2934fbf3d7fcc6ea750c643a19dc794b3bd40e74ead7a30",  # 57 components ACP
 }
 
 
@@ -52,7 +54,7 @@ def install(skills, hermes=False, upgrade=False):
 
     files = ["scripts/render_t3.py", "scripts/publish.py", "references/components.md",
              "scripts/t3_editor.css", "scripts/t3_editor.js", "scripts/t3_fields.js",
-             "examples/周末试用.md", "examples/阅读月报.md",
+             "examples/周末试用.md", "examples/阅读月报.md", "examples/工程复盘.md",
              "assets/theme.css", "assets/widgets.js", "assets/reader.js"]
     if hermes:
         files.append("scripts/hermes_t3.py")

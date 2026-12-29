@@ -6,7 +6,7 @@ const {tmpdir} = require('node:os')
 const assert = require('node:assert/strict')
 const root = join(__dirname,'..')
 const read = p=>readFileSync(join(root,p),'utf8')
-const assets = ['travel','charts','blocks','cards','plots','canvas','diagrams','data-charts']
+const assets = ['travel','charts','blocks','cards','plots','canvas','diagrams','data-charts','engineering']
 const reader = (file)=>file==='/reader.js' ? ['widgets',...assets,'reader'].map(f=>read('assets/'+f+'.js')).join('\n') :
   ['theme',...assets].map(f=>read('assets/'+f+'.css')).join('\n')
 const stamp=()=>new Date().toISOString()

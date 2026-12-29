@@ -15,7 +15,8 @@ PRIOR_FILES = ["SKILL.md", "scripts/publish.py", "assets/theme.css", "assets/wid
 READER_FILES = PRIOR_FILES + ["assets/" + name + ext for name in ("cards", "plots", "canvas", "diagrams")
                        for ext in (".css", ".js")] + ["references/components.md"]
 EDITOR_FILES = READER_FILES + ["scripts/t3_editor.css", "scripts/t3_fields.js", "scripts/t3_editor.js"]
-FILES = EDITOR_FILES + ["assets/data-charts.css", "assets/data-charts.js"]
+CHART_FILES = EDITOR_FILES + ["assets/data-charts.css", "assets/data-charts.js"]
+FILES = CHART_FILES + ["assets/engineering.css", "assets/engineering.js", "examples/工程复盘.md"]
 
 
 def original_skill(target):
@@ -27,7 +28,7 @@ def original_skill(target):
     if any(p.is_symlink() for p in items):
         return False
     names = sorted(p.relative_to(target).as_posix() for p in items if p.is_file())
-    if names not in (sorted(PRIOR_FILES[:7]), sorted(PRIOR_FILES), sorted(READER_FILES), sorted(EDITOR_FILES), sorted(FILES)):
+    if names not in (sorted(PRIOR_FILES[:7]), sorted(PRIOR_FILES), sorted(READER_FILES), sorted(EDITOR_FILES), sorted(CHART_FILES), sorted(FILES)):
         return False
     for name in names:
         checksum.update(name.encode() + b"\0" + (target/name).read_bytes() + b"\0")
@@ -51,6 +52,7 @@ def original_skill(target):
         "2d27116872565f3327de93f192b1b39316fd123f6272b1de27c94702f51aa22d",
         "63efba844e256aaeff0b26ecdf56e5a29f39217c376de42c40a0857ea89d7591",
         "5108d61569cb40a2e335887c1a798dffd76939d814eb7eac4bfc8a32c06ce7ab",
+        "ff7cfbaf8f34bed234f8dc006d50d425902debbaaaeb90c02df5e7b412341040",
     }
 
 

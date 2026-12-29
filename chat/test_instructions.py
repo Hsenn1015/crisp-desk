@@ -32,7 +32,7 @@ class ChatInstructionsTest(unittest.TestCase):
 
     def test_chat_only(self):
         self.assertNotRegex(PROMPT, r"publish\.py|HERMES_HOME|MEDIA:|```(?:bash|shell)")
-        self.assertLess(len(PROMPT), 4000)
+        self.assertLess(len(PROMPT), 4600)
 
     def test_draft_examples(self):
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")

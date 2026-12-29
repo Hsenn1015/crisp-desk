@@ -20,7 +20,7 @@ assert len(plugin['items'])==41
 for item in plugin['items']:
     _,item['desk']=examples.pop(item['lang'])
 # Crisp-only charts have live Markdown examples and no Obsidian snapshot.
-assert len(examples)==12
+assert len(examples)==16
 for lang,(title,body) in examples.items():
     plugin['items'].append(dict(lang=lang,title=title,desk=body))
 plugin['deskCSS'],renderer = reader_assets()

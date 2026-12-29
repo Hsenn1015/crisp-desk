@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "隔离投递测试" in run("install.py")
     assert "未覆盖" in run("install.py", ok=False)
     skill = target / "SKILL.md"
+    assert (target / "examples/工程复盘.md").is_file()
+    assert "工程评审与季度汇报" in skill.read_text(encoding="utf-8")
     before = skill.stat()
     for installer in ("install.py", archive):
         output = run(installer, "--upgrade")

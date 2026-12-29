@@ -1,6 +1,6 @@
 ---
 name: crisp-t3
-description: 在 T3 Code 中用 Crisp Sketch 将整篇最终回复渲染为内嵌 HTML，适用于简短问答、编程回复、图表、清单、行程和已有的 Sketch Markdown。用户指定其他格式时遵循其要求。
+description: 在 T3 Code 中用 Crisp Sketch 将整篇最终回复渲染为内嵌 HTML，适用于简短问答、编程回复、工程评审、数据分析、图表、清单、行程和已有的 Sketch Markdown。用户指定其他格式时遵循其要求。
 ---
 
 只在当前 T3 Code 对话中使用。用户要求纯文本、原始代码或其他格式时直接按要求回复。不要把对话投递到其他渠道。
@@ -9,7 +9,23 @@ description: 在 T3 Code 中用 Crisp Sketch 将整篇最终回复渲染为内�
 
 写调研、选型、行程、复盘或学习材料时，先查 `references/components.md` 开头的「按场景选组件」。两张独立短图各有结论时，连续写两组同级小标题和图表，宽屏自动并排。共用一个标题时用 `sketch-row`。长表和需要逐图解释的内容保留单列。
 
-共 53 种组件。写数据报告时先查 `references/components.md` 的「12 种数据图表怎么选」。趋势可用 dual-line、stacked-area、band，对比可用 grouped-bar、dumbbell、bullet，构成用 donut、treemap，增减与转化用 waterfall、funnel，关联和分布用 bubble、boxplot。围栏名称加 `sketch-` 前缀。数据行按示例写 `标签: 数值, 数值`，注明单位和列顺序。缺失值不补零。需要在原版 Obsidian 插件中直接阅读时，优先使用原有 41 种组件，扩展图表可改用表格。
+共 57 种组件。写数据报告时先查 `references/components.md` 的「12 种数据图表怎么选」。趋势可用 dual-line、stacked-area、band，对比可用 grouped-bar、dumbbell、bullet，构成用 donut、treemap，增减与转化用 waterfall、funnel，关联和分布用 bubble、boxplot。围栏名称加 `sketch-` 前缀。数据行按示例写 `标签: 数值, 数值`，注明单位和列顺序。缺失值不补零。需要在原版 Obsidian 插件中直接阅读时，优先使用原有 41 种组件，扩展图表可改用表格。
+
+## 工程场景选图
+
+先看读者要做的决定和已有数据。查 `references/components.md` 的「工程评审和复盘怎么选图」，在 `examples/工程复盘.md` 找对应围栏。只取需要的写法，勿沿用示例数值。以下组件名省略 `sketch-` 前缀。
+
+| 用户问什么 | 何时用哪张图 |
+| --- | --- |
+| RFC、方案评估或架构评审，哪种方案更合适？ | 取舍用 vs 或 table，设计依赖用 Mermaid 流程图，服务交互用时序图。只有同一请求的父子调用、偏移和耗时齐全时才用 trace |
+| 哪个方案的耗时更稳定？ | 同一测试条件下，有原始样本用 boxplot 的 `mode: samples`，有五数摘要用默认模式。仅有均值或 P99 用 table，不从五数推算 P95 |
+| 压测到哪一档超标？ | 多档 QPS 都有 P50、P99 和 5xx 比例时用 loadcurve，标出已知目标。单档或缺列用 table，不把手动分界当成容量结论 |
+| 事故复盘中，哪些指标先恢复？ | QPS、P99、5xx 和连接池使用率按时间对齐时用 postmortem。只有事件用 timeline，缺测不补零，根因需另给证据 |
+| 季度述职中，增长来自哪里？ | 三项互斥业务和总额环比用 combo，只有总量用 line，实际与目标用 bullet。缺基期或基期为零时环比填 `-` |
+
+trace、loadcurve、postmortem 和 combo 的数据以竖线分列，建议单独占一行。区分实测、阈值和假设，标明单位、时间窗口与来源。
+
+## 生成与预览
 
 1. 把结论、解释、代码、表格、验证结果和来源写成一份 Markdown。简短问答可以只有一句。用户要求原样渲染时直接复用原文。不要包裹整篇代码围栏，也不要放入进度消息或工具日志。
 2. 需要组件时查阅 `references/components.md`。趋势用 `sketch-line`，分类对比用 `sketch-bar`，并排用 `sketch-row`，可折叠明细用 `sketch-details`。多天行程连续写同级日期标题和紧随的 `sketch-timeline`。清单用 `sketch-packing`，预算用 `sketch-budget`。演示数据要标明。聊天专用的 `sketch-live`、`sketch-draft` 和 `sketch-x-*` 不在此渲染器中。

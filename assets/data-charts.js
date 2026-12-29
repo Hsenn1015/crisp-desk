@@ -19,6 +19,7 @@ function dataChartFields(name) {
 }
 
 function renderDataChart(name,source,box) {
+  if (isEngineeringChart(name,source)) return renderEngineeringChart(name,source,box)
   const fields=dataChartFields(name)
   if (!fields) return false
   const kind=name.slice(7), keys={标题:'title',副标题:'subtitle',单位:'unit',系列:'series'}
