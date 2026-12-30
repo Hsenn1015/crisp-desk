@@ -1,5 +1,5 @@
 // One offline reply. Keep offsets in the original Markdown even after multiline edits.
-function t3Editor(markdown, read, host) {
+function t3Editor(markdown, read, host, preferences={}, configure) {
   // The offline inbox reuses one article. Keep only source edits, never DOM nodes, per letter.
   const blocks=[], {history,edits}=host?.state || {history:[],edits:{}}
   const crlf=host?markdown.includes('\r\n'):el('source').dataset.eol==='crlf'
@@ -25,14 +25,15 @@ function t3Editor(markdown, read, host) {
   }
   showStyle(false)
   panel.onkeydown=e=>{
-    if (e.key==='Escape') {showStyle(false);styleButton.focus()}
+    if (!configure && e.key==='Escape') {showStyle(false);styleButton.focus()}
   }
 
   // Reading preferences belong to this view, never to the editable Markdown.
   function readingControls() {
     const key='crisp-t3-reading-v1'
-    const defaults={text:17,card:16,leading:1.7}
-    const sliders={}, values={...defaults}
+    const factory={text:14,card:14,leading:1.7,report:true}
+    const defaults=configure?factory:{...factory,...preferences}
+    const sliders={}, values={...factory,...preferences}
     function slider(name,label,min,max,step,unit) {
       const row=panel.createEl('label')
       row.createSpan({text:label})
@@ -50,30 +51,45 @@ function t3Editor(markdown, read, host) {
       for (const name in sliders) sliders[name](prefs?.[name])
     }
     function saveStyle() {
-      if (!framed) try { localStorage.setItem(key,JSON.stringify(values)) } catch {}
+      if (configure) panel.dispatchEvent(new Event('changeStyle'))
+      else if (!framed) try {
+        const {text,card,leading}=values
+        localStorage.setItem(key,JSON.stringify({text,card,leading}))
+      } catch {}
     }
     slider('text','正文字号',14,24,1,'px')
-    if (blocks.length) slider('card','卡片字号',14,24,1,'px')
+    if (blocks.length || configure) slider('card','卡片字号',14,24,1,'px')
     slider('leading','行距',1.4,2.2,.1,'')
     const actions=panel.createDiv({cls:'t3-row'})
     let report
     function setReport(on) {
+      values.report=on
       read.classList.toggle('cs-report',on)
       report.setAttribute('aria-pressed',String(on))
     }
     if (read.classList.contains('cs-report')) {
-      report=btn(actions,'报告排版',()=>setReport(!read.classList.contains('cs-report')))
-      setReport(true)
+      report=btn(actions,'报告排版',()=>{setReport(!values.report);if (configure) saveStyle()})
+      setReport(values.report)
     }
     btn(actions,'大字',()=>{apply({text:20,card:19,leading:1.8});saveStyle()})
     btn(actions,'恢复默认',()=>{
-      if (report) setReport(true)
+      if (report) setReport(defaults.report)
       apply(defaults)
-      saveStyle()
+      if (configure) saveStyle()
+      else if (!framed) try { localStorage.removeItem(key) } catch {}
     })
     let stored
-    if (!framed) try { stored=JSON.parse(localStorage.getItem(key)) } catch {}
-    apply(stored)
+    if (!framed && !configure) try { stored=JSON.parse(localStorage.getItem(key)) } catch {}
+    if (!sliders.card && stored?.card>=14 && stored.card<=24) values.card=stored.card
+    apply(stored || values)
+    if (configure) configure(panel,values)
+  }
+  if (configure) {
+    renderMessage(markdown,read)
+    read.before(panel)
+    showStyle(true)
+    readingControls()
+    return
   }
   const undo=btn(tools,'撤销',()=>{
     const prev=history.pop()

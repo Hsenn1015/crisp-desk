@@ -1,0 +1,48 @@
+<style>
+html:not(:has(#t3-theme)) body:has(#reading-head) {max-width:560px!important;padding:12px clamp(6px,3vw,22px) 75px}
+#reading-head {display:flex;align-items:center;gap:10px;margin:2px 0 17px}
+#reading-head b {display:block;color:var(--h1-color);font-size:17px;font-weight:670}
+#reading-head small {font-size:12px;color:var(--ui)}
+#reading-head span {padding:7px 8px;border-radius:9px;background:var(--t3-a);color:var(--t3-sage);font:600 20px Georgia,serif}
+#t3-reading:not([hidden]) {gap:12px;padding:14px}
+#t3-reading label {grid-template-columns:4em minmax(0,1fr) 3.2em;flex-basis:100%}
+#t3-reading input {grid-area:auto}
+#t3-reading .t3-row {width:100%;border-top:1px solid var(--edge);padding-top:10px;font-size:12px}
+#t3-reading .t3-row button:first-child {margin-right:auto}
+#reading-preview {display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ui);margin:22px 0 12px}
+#reading-preview::after {content:"";height:1px;flex:1;background:var(--edge)}
+#reading-save {position:fixed;z-index:10;inset:auto 0 0;border-top:1px solid var(--edge);background:var(--paper);padding:11px 16px}
+#reading-save div {display:flex;align-items:center;gap:8px;justify-content:space-between;max-width:512px;margin:auto}
+#reading-save span {font-size:12px;color:var(--ui)}
+#reading-save button {padding:9px 14px;border-radius:8px;color:white;background:#32735f;font-size:13px;font-weight:600;white-space:nowrap}
+#reading-save button:hover {background:#275e4e}
+#reading-save button:disabled {opacity:.55}
+</style>
+<div id="reading-head"><span aria-hidden="true">Aa</span><div><b>全局阅读样式</b><small>用于这台电脑上新生成的 Crisp 回复</small></div></div>
+<div id="reading-preview">实时预览 · 示例内容</div>
+<div id="reading-save"><div><span role="status">仅影响新回复</span><button type="button">保存设置</button></div></div>
+<script>
+function configurePanel(panel,values) {
+  document.getElementById('reading-preview').before(panel)
+  const button=document.querySelector('#reading-save button')
+  const status=document.querySelector('#reading-save span')
+  const current=()=>JSON.stringify(values)
+  let saved=current()
+  const update=()=>{status.textContent=current()===saved?'已保存 · 新回复生效':'有未保存的调整'}
+  panel.addEventListener('changeStyle',update)
+  button.onclick=async()=>{
+    button.disabled=true
+    const body=current()
+    try {
+      const response=await fetch(location.href,{method:'POST',headers:{'Content-Type':'application/json'},body})
+      if (!response.ok) throw Error()
+      saved=body
+      update()
+    } catch {
+      status.textContent='保存失败，请重新打开面板再试。'
+    } finally {
+      button.disabled=false
+    }
+  }
+}
+</script>

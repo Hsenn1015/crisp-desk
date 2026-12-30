@@ -1,6 +1,7 @@
 """Render one Crisp Markdown message as a self-contained T3 HTML visual."""
 import argparse
 import html
+import json
 from pathlib import Path
 import re
 import sys
@@ -8,8 +9,25 @@ import tempfile
 
 from publish import reader_assets
 
+PREFERENCES = Path.home() / ".config/crisp-desk/t3-reading.json"
 
-def render(markdown):
+
+def valid_style(data):
+    return (isinstance(data, dict) and set(data) == {"text", "card", "leading", "report"}
+            and all(type(data[k]) is int and 14 <= data[k] <= 24 for k in ("text", "card"))
+            and type(data["leading"]) in (float, int) and 1.4 <= data["leading"] <= 2.2
+            and round(data["leading"], 1) == data["leading"] and isinstance(data["report"], bool))
+
+
+def reading_style():
+    try:
+        data = json.loads(PREFERENCES.read_text(encoding="utf-8"))
+        return data if valid_style(data) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def render(markdown, *, panel=False):
     css, js = reader_assets()
     eol = "crlf" if "\r\n" in markdown else "lf"
 
@@ -27,7 +45,7 @@ def render(markdown):
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crisp Sketch</title>
+<title>{'Crisp · 全局阅读样式' if panel else 'Crisp Sketch'}</title>
 <style>{css}
 html {{padding:8px}}
 html:has(#t3-theme) {{padding-inline:0}}
@@ -37,6 +55,7 @@ body {{background:transparent}}
 #read > :last-child {{margin-bottom:0}}
 </style></head>
 <body>
+{asset('t3_panel.html') if panel else ''}
 <article id="read" class="markdown-rendered"></article>
 <template id="source" data-eol="{eol}">{html.escape(markdown, quote=False)}</template>
 <script>
@@ -55,7 +74,7 @@ compact.addEventListener('change', syncAppearance)
 prefersDark.addEventListener('change', syncAppearance)
 const theme = document.getElementById('t3-theme')
 if (theme) new MutationObserver(syncAppearance).observe(theme, {{childList:true, subtree:true, characterData:true}})
-t3Editor(el('source').content.textContent, el('read'))
+t3Editor(el('source').content.textContent, el('read'), null, {json.dumps(reading_style())}{', configurePanel' if panel else ''})
 </script></body></html>"""
 
 

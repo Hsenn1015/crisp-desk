@@ -32,6 +32,10 @@ ORIGINALS = {
     "c4d14c15542a522595923a715e8794fc559585e4c1a1f47a5b100c3e96f66ff2",  # Hermes author ACP
     "8d36581233b5f830d9f69b89c53031ac7b0ab9e2ce8198064c8eeff3aae40df3",  # LR flowcharts
     "9f9744fa6c85ff8478d52f4d8b12c37547bfb4da305778250e045a78af44ed87",  # LR flowcharts ACP
+    "1e920d828a46bcac162c99a8c80c53d8343ec6f21e9bdae1fcbbfb997de3abda",  # global reading style
+    "1fd0595791e50677698af15da133fc7e9d1e021b4d9e5fc75e63b1d1f245503b",  # global reading style ACP
+    "53e70e95b3386ec7e71778deebfd075532f0b64877a2b9eb45f569e61bcdffdc",  # T3 project preview
+    "bff5bbc5e75d6e18f1905f3c27a84f6b819da11624edc654e6cd2af9fa3de011",  # T3 project preview ACP
 }
 
 
@@ -65,6 +69,7 @@ def install(skills, hermes=False, upgrade=False):
         hermes = hermes or (target / "scripts/hermes_t3.py").is_file()
 
     files = ["scripts/render_t3.py", "scripts/publish.py", "references/components.md",
+             "scripts/t3_style.py", "scripts/t3_panel.html",
              "scripts/t3_editor.css", "scripts/t3_editor.js", "scripts/t3_fields.js",
              "examples/周末试用.md", "examples/阅读月报.md", "examples/工程复盘.md",
              "assets/theme.css", "assets/widgets.js", "assets/reader.js"]

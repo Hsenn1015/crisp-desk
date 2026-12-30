@@ -11,7 +11,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'crisp-render-'))
 const skill = path.join(tmp,'skills','crisp-t3')
 function render(input) {
   const file = execFileSync('python3', ['-B',path.join(skill,'scripts/render_t3.py')], {
-    input, encoding:'utf8', cwd:tmp, env:{...process.env, TMPDIR:tmp, HERMES_HOME:tmp}
+    input, encoding:'utf8', cwd:tmp, env:{...process.env, HOME:tmp, TMPDIR:tmp, HERMES_HOME:tmp}
   }).trim()
   assert.equal(fs.statSync(file).mode & 0o777, 0o600)
   const html = fs.readFileSync(file, 'utf8')
@@ -61,7 +61,7 @@ function render(input) {
       p.on('pageerror', e=>errors.push(e.message))
       p.on('request', r=>{if (r.url()!=='https://sample.invalid/') errors.push(r.url())})
       await p.route('https://sample.invalid/',r=>r.fulfill({contentType:'text/html',
-        body:'<style>body{margin:0}iframe{width:100%;height:1040px;border:0}</style><iframe sandbox="allow-scripts"></iframe>'}))
+        body:'<style>body{margin:0}iframe{width:100%;height:725px;border:0}</style><iframe sandbox="allow-scripts"></iframe>'}))
       await p.goto('https://sample.invalid/')
       const load = async (html,codeBlocks=0)=>{
         const themed = html.replace('<head>','<head><style id="t3-theme">html{padding:8px}</style>')
@@ -82,21 +82,24 @@ function render(input) {
         const size=s=>parseFloat(getComputedStyle(root.querySelector(s)).fontSize)
         return [size('h1'),size('h2'),size('.cs-metrics .sketch-card-title > span'),size('.cs-unit')]
       })
-      assert.ok(type[0]>type[1] && type[1]>19 && type[2]>type[3] && type[3]>14)
-      if (width===1453) assert.deepEqual(type.slice(0,3).map(Math.round),[27,21,28])
+      assert.ok(type[0]>type[1] && type[1]>16 && type[2]>type[3] && type[3]>13)
+      if (width===1453) assert.deepEqual(type.slice(0,3).map(Math.round),[22,18,25])
       assert.equal(await long.locator('.cs-metrics .sketch-card-title > span').first().textContent(),'389 ms')
       assert.equal(await jump.locator('button').count(),3)
-      assert.equal(await long.locator('.cs-metrics').evaluate(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length),
-        width===1453?4:width===320?1:2)
+      const columns=()=>long.locator('.cs-metrics').evaluate(g=>getComputedStyle(g).gridTemplateColumns.split(' ').length)
+      assert.equal(await columns(),width===1453?4:2)
       assert.equal(await long.locator('.cs-data-chart').evaluate(g=>g.offsetWidth),width)
       await press(jump.getByText('计划',{exact:true}))
       assert.equal(await long.locator('h2:focus').textContent(),'三、计划')
       await press(long.getByRole('checkbox'))
       await press(long.getByRole('button',{name:'样式',exact:true}))
+      await press(long.getByRole('button',{name:'大字',exact:true}))
+      assert.equal(await columns(),width===1453?4:width<=390?1:2)
       await press(long.getByRole('button',{name:'报告排版'}))
       assert.ok(await jump.isHidden())
       await press(long.getByRole('button',{name:'恢复默认'}))
       assert.ok(await jump.isVisible())
+      assert.equal(await columns(),width===1453?4:2)
       assert.ok(await long.getByRole('checkbox').isChecked())
       const simple=await load(plain)
       assert.equal(await simple.locator('.cs-jump').count(),0)
@@ -111,7 +114,7 @@ function render(input) {
         const style=s=>getComputedStyle(root.querySelector(s))
         return [style('p').fontSize,style('.cs-table-card td').fontSize,style('p').lineHeight]
       })
-      assert.deepEqual(await sizes(),['17px','16px','28.9px'])
+      assert.deepEqual(await sizes(),['14px','14px','23.8px'])
       await press(styleButton)
       await text.getByRole('slider',{name:'正文字号'}).fill('22')
       await text.getByRole('slider',{name:'卡片字号'}).fill('19')
@@ -120,7 +123,7 @@ function render(input) {
       assert.equal(await text.locator('#read > hr').first().evaluate(e=>e.offsetWidth),width)
       assert.equal(await text.locator('html').evaluate(e=>e.scrollWidth),width)
       await press(text.getByRole('button',{name:'恢复默认'}))
-      assert.deepEqual(await sizes(),['17px','16px','28.9px'])
+      assert.deepEqual(await sizes(),['14px','14px','23.8px'])
       await text.getByRole('slider',{name:'行距'}).press('Escape')
       assert.equal(await styleButton.getAttribute('aria-expanded'),'false')
       for (const colorScheme of ['dark','light']) {
@@ -144,7 +147,7 @@ function render(input) {
           h.getBoundingClientRect().top-h.previousElementSibling.getBoundingClientRect().bottom)
         assert.ok(gap>=12 && gap<=20)
         const cards=await text.locator('.sketch-card').evaluateAll(nodes=>nodes.map(n=>n.offsetLeft))
-        assert.equal(cards[0]===cards[1],width<=390)
+        assert.equal(cards[0]===cards[1],width===320)
         assert.deepEqual(styles,{badge:'"H2"',background:dark?'rgb(127, 166, 212)':'rgb(82, 126, 174)',
           ink:dark?'rgb(226, 232, 240)':'rgb(38, 52, 71)',missing:[],zebra:true})
       }

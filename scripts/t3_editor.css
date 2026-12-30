@@ -1,8 +1,8 @@
 /* Crisp Desk typography without a second chat bubble inside T3. */
 body {--t3-sage:var(--h3-color);--t3-a:var(--cs-mint-tint)}
-#read {font-size:var(--t3-text,17px);line-height:var(--t3-leading,1.7);overflow-wrap:anywhere}
+#read {font-size:var(--t3-text,14px);line-height:var(--t3-leading,1.7);overflow-wrap:anywhere}
 #read :is(p,ul,ol),.narrow #read :is(p,ul,ol) {font-size:inherit;line-height:inherit;margin-bottom:.65em}
-#read .widget:where([data-kind^="sketch-"]:not(.widget .widget)) {font-size:var(--t3-card,16px);line-height:var(--t3-leading,1.7)}
+#read .widget:where([data-kind^="sketch-"]:not(.widget .widget)) {font-size:var(--t3-card,14px);line-height:var(--t3-leading,1.7)}
 #read :is(.sketch-step,.sketch-node,.cs-table-card table,.cs-table-card-title,.callout-title) {font-size:inherit}
 #read :is(.sketch-step-time,.sketch-grid .sketch-badge) {font-size:.86em}
 #read :is(.sketch-grid,.sketch-vs,.sketch-flow,.callout,.sketch-details,.cs-table-card,.sketch-step,.callout summary,.sketch-details summary) {line-height:inherit}
