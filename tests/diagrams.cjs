@@ -66,7 +66,15 @@ const samples=require('./preview-mermaid.json').map(x=>x.source)
     await count('.mermaid :is(script,a,image,foreignObject,img,style,[href],[onload],[onerror])',0)
     assert.match(await p.locator('.mermaid').last().textContent(),/<script>bad/)
     assert.match(await p.locator('.mermaid').nth(3).textContent(),/变化/)
-    const bad=['flowchart TB\nA -->','flowchart LR\nA[缺少括号','graph TD\nA-->B\nclick A "https://example.org"',
+    for(const header of ['flowchart','graph;','flowchart LR','graph TD','flowchart TB','graph RL','graph BT']){
+      assert.deepEqual(await render([header+'\nA[起点] --> B[终点]']),[true])
+      const [a,b]=await p.locator('.mermaid').last().locator('.dg-node').evaluateAll(nodes=>
+        nodes.map(n=>n.getBoundingClientRect().toJSON()))
+      const direction=header.split(' ')[1]||'LR'
+      if(direction==='LR'||direction==='RL')assert.ok(direction==='LR'?b.left>a.right:a.left>b.right,header)
+      else assert.ok(direction==='BT'?a.top>b.bottom:b.top>a.bottom,header)
+    }
+    const bad=['flowchart XY\nA --> B','flowchart TB\nA -->','flowchart LR\nA[缺少括号','graph TD\nA-->B\nclick A "https://example.org"',
       '%%{init: {}}%%\ngraph TD\nA','sequenceDiagram\nA->>B: 信息\nactivate B',
       'sequenceDiagram\nnot a message','sequenceDiagram\nalt 中断\nA->>B: 没有 end',
       'graph TD\nsubgraph title','classDiagram\nA','flowchart LR\n'+'A'.repeat(25000)]

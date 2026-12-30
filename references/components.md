@@ -20,7 +20,7 @@ T3 和 Hermes 独立报告可用 57 种组件，包括与 Obsidian 共用的 39 
 | 行程与换乘 | timeline、transit、map、flow | 每天一个日期标题紧跟一条时间线。确认的班次用交通卡，有坐标才画地图，只有顺序时用路线条。 |
 | 出行准备 | packing、budget | 待办可勾选，费用分预估和已付，注明人数与币种。 |
 | 项目排期 | gantt、quadrant、badges | 跨期任务看甘特图，取舍看两个有依据的维度，阶段状态用文字徽章。 |
-| 故障排查与系统设计 | timeline、flow、Mermaid | 事件按时间排列。直线步骤用流程条，分支用 flowchart，多方请求用 sequenceDiagram。 |
+| 故障排查与系统设计 | timeline、flow、Mermaid | 事件按时间排列。直线步骤用流程条，分支优先用 `flowchart LR` 横排，手机也适用。长流程分阶段画，多方请求用 sequenceDiagram。 |
 | 工程评审与复盘 | trace、loadcurve、postmortem、boxplot、combo | 按问题选择请求链路、压测、事故时间轴、耗时分布或季度对比，字段和例子见下文。 |
 | 学习与复习 | mindmap、flip、chat、keys | 先画概念层级，再用翻面卡自测。对话演练用气泡，操作组合用快捷键卡。 |
 | 练习与习惯 | timer、heatmap、cycle | 专注一次用计时器，按天回顾用热力图，重复机制用循环图。 |

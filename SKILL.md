@@ -59,7 +59,7 @@ T3 和 Hermes 离线报告支持双图自动排版。两个独立结论各配一
 
 ### 图解、创意卡片和自由布局
 
-- 两种图解都用 `mermaid` 围栏。流程图以 `flowchart TD` 或 `flowchart LR` 开头，节点用简短 ID，分支例如 `A{通过?} -->|是| B[保存]`。手机优先 TD。时序图以 `sequenceDiagram` 开头，按顺序声明 actor、participant，可用 autonumber、实线请求、虚线返回、Note 和单层 alt/else/end、opt、loop。禁用样式指令、交互链接和嵌套分支。
+- 两种图解都用 `mermaid` 围栏。新画 Mermaid 流程图时，手机和电脑都优先用 `flowchart LR` 从左向右排。节点用短标签，流程太长就按阶段拆图。用户指定方向或提供了原图时保留原方向。分支例如 `A{通过?} -->|是| B[保存]`。时序图以 `sequenceDiagram` 开头，按顺序声明 actor、participant，可用 autonumber、实线请求、虚线返回、Note 和单层 alt/else/end、opt、loop。禁用样式指令、交互链接和嵌套分支。
 - `sketch-heatmap` 的 data 按天写 0–4，标明每级含义。`sketch-quadrant` 先说明两轴，坐标 0–100。`sketch-gantt` 用 2–12 个时间列，任务行写「任务 | 起始列..结束列 | 完成百分数 | 颜色 | 备注」。`sketch-mindmap` 用两空格递进，最多三层。`sketch-cycle` 写 center 和 3–6 个连续步骤。
 - 记忆卡用 front 和 back。信封在头部字段后单独一行 `---`，下面写正文。番茄钟 minutes 为 1–60，rounds 为 1–12。票根可选 poster、pass、cinema、receipt，勿伪造订单或票证。相框用 text、caption 和 date 即可。工作台不读取本地图片路径或远程图片，不把用户私有附件擅自写入报告。
 - `sketch-canvas` 用 height、bg 和按行的 @zone、@item、@label、@arrow、@shape 或 @stroke。卡片带独立 id、lang、x、y、w，下一行写卡片字段，连线 from、to 使用 id。给换行留足高度，先写对象再写连线。禁止在画板内嵌套行或画板。聊天页支持缩放和编辑画板源码，拖动布局请到 Obsidian。

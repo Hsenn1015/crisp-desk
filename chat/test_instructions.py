@@ -17,6 +17,14 @@ PROMPT = instructions()
 
 
 class ChatInstructionsTest(unittest.TestCase):
+    def test_flowcharts_default_to_left_to_right(self):
+        self.assertIn("```mermaid\nflowchart LR\n", PROMPT)
+        for path in ("SKILL.md", ".agents/skills/crisp-t3/SKILL.md", "references/components.md"):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text(encoding="utf-8")
+                self.assertIn("flowchart LR", text)
+                self.assertNotIn("手机优先 TD", text)
+
     def test_component_coverage(self):
         guide = (ROOT / "references/components.md").read_text(encoding="utf-8")
         expected = set(re.findall(r"^## .+ · ([a-z-]+)$", guide, re.M))

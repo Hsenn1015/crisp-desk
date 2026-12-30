@@ -30,6 +30,8 @@ ORIGINALS = {
     "63f0d6b3a4dd3f35218cf1b6ed652eb01c4a91647fbd0568738a3f35702fa860",  # responsive type scale ACP
     "00a55051a38bc7128ceac21a78fef3c595985be7f6097b60b53b1b8fdbb40684",  # Hermes author
     "c4d14c15542a522595923a715e8794fc559585e4c1a1f47a5b100c3e96f66ff2",  # Hermes author ACP
+    "8d36581233b5f830d9f69b89c53031ac7b0ab9e2ce8198064c8eeff3aae40df3",  # LR flowcharts
+    "9f9744fa6c85ff8478d52f4d8b12c37547bfb4da305778250e045a78af44ed87",  # LR flowcharts ACP
 }
 
 

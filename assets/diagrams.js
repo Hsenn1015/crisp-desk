@@ -4,7 +4,7 @@ function renderDiagram(source, box) {
   if (typeof source!=='string' || !source || source.length > 24000 || /^[ \t]*%%\s*\{/m.test(source)) return false
   const lines = source.split(/\r?\n/).map(s=>s.trim()).filter(s=>s && !s.startsWith('%%'))
   const sequence = /^sequenceDiagram\s*;?$/i.test(lines[0])
-  if (!sequence && !/^(?:flowchart|graph)\s/i.test(lines[0])) return false
+  if (!sequence && !/^(?:flowchart|graph)(?:\s|;|$)/i.test(lines[0])) return false
   const doc = box.ownerDocument
   const svg = doc.createElementNS('http://www.w3.org/2000/svg','svg')
   const measure = doc.createElement('canvas').getContext('2d')
@@ -53,9 +53,9 @@ function renderDiagram(source, box) {
       }
       if (quoted) return false
     }
-    const head = statements.shift().match(/^(?:graph|flowchart)\s+(TD|TB|BT|LR|RL)$/i)
+    const head = statements.shift().match(/^(?:graph|flowchart)(?:\s+(TD|TB|BT|LR|RL))?$/i)
     if (!head || !statements.length || statements.length>200) return false
-    const dir=head[1].toUpperCase(), horizontal=dir==='LR'||dir==='RL', reverse=dir==='BT'||dir==='RL'
+    const dir=(head[1]||'LR').toUpperCase(), horizontal=dir==='LR'||dir==='RL', reverse=dir==='BT'||dir==='RL'
     const nodes=new Map(), edges=[]
     const shapes=[['((', '))'],['([', '])'],['[[', ']]'],['[',']'],['(',')'],['{','}']]
     for (let s of statements) {

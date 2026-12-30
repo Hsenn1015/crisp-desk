@@ -11,6 +11,8 @@ description: 在 T3 Code 中用 Crisp Sketch 将整篇最终回复渲染为内�
 
 共 57 种组件。写数据报告时先查 `references/components.md` 的「12 种数据图表怎么选」。趋势可用 dual-line、stacked-area、band，对比可用 grouped-bar、dumbbell、bullet，构成用 donut、treemap，增减与转化用 waterfall、funnel，关联和分布用 bubble、boxplot。围栏名称加 `sketch-` 前缀。数据行按示例写 `标签: 数值, 数值`，注明单位和列顺序。缺失值不补零。需要在原版 Obsidian 插件中直接阅读时，优先使用原有 41 种组件，扩展图表可改用表格。
 
+新画 Mermaid 流程图时，手机和电脑都优先用 `flowchart LR` 从左向右排。节点用短标签，流程太长就按阶段拆图。用户指定方向或提供了原图时保留原方向。
+
 ## 工程场景选图
 
 先看读者要做的决定和已有数据。查 `references/components.md` 的「工程评审和复盘怎么选图」，在 `examples/工程复盘.md` 找对应围栏。只取需要的写法，勿沿用示例数值。以下组件名省略 `sketch-` 前缀。

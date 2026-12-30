@@ -208,9 +208,9 @@ subtitle: 横轴易行度，纵轴价值
 ```sketch-flow
 收集 → 整理
 ```
-分支流程图
+分支流程图默认从左到右，手机同样横排，长流程分段画
 ```mermaid
-flowchart TD
+flowchart LR
 A{通过} -->|是| B[保存]
 A -->|否| C[修改]
 ```
